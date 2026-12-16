@@ -1,0 +1,39 @@
+{
+  "config_version": "1.0",
+  "description": "配送规划审核智能体（Agent 3）规则与阈值：对 Agent 2 的规划方案独立复核，不通过则退回修订，通过则下发任务队列。",
+  "thresholds": {
+    "max_revision_rounds": 3,
+    "late_blocking": true,
+    "service_minutes_per_stop": 4.0,
+    "handoff_walk_speed_m_per_min": 80,
+    "route_length_tolerance_m": 0.5,
+    "time_tolerance_seconds": 2
+  },
+  "rules": {
+    "A01": {"name": "订单完整性", "blocking": true, "repairable": false,
+            "desc": "输入订单必须恰好出现一次（已排或未排）；不得漏单、重单、多出未知订单"},
+    "A02": {"name": "运力合法性", "blocking": true, "repairable": true,
+            "desc": "只能使用当日在线、工作日、片区匹配的运力；routing_mode 与配置一致；指派数量与每日上限一致"},
+    "A03": {"name": "装载约束", "blocking": true, "repairable": true,
+            "desc": "每趟装载件数不超过 capacity_orders 且与 load 字段一致；每运力全天不超过 daily_max_orders"},
+    "A04": {"name": "路网合法性", "blocking": true, "repairable": true,
+            "desc": "每段路径节点首尾衔接、只走该通行模式允许的道路、路径长度等于该段独立 Dijkstra 最短路（禁止直线/绕路/禁行路）"},
+    "A05": {"name": "时间一致性", "blocking": true, "repairable": true,
+            "desc": "出发、到达、服务开始/结束、返回时刻按规则重算必须吻合；末趟返回不晚于班次/运营结束时间"},
+    "A06": {"name": "时效", "blocking": true, "repairable": true, "blocking_by_default": true,
+            "desc": "存在服务完成时刻晚于 deadline 的订单；late_blocking=true 时退回修订（提升优先级/避开该运力），否则仅警告放行"},
+    "A07": {"name": "未排入订单", "blocking": true, "repairable": false,
+            "desc": "有效订单未排入（片区无运力、路网不可达、每日上限已满、班次不足、数据非法等）；不可通过重排修复，直接升级人工"}
+  },
+  "revision_policy": {
+    "A02_A03_A04_A05": "将涉事运力加入 exclude_resources，重新规划",
+    "A06": "将迟到订单加入 boost_orders 并设置 avoid_order_resources 避开原运力，重新规划",
+    "A01_A07": "不自动修复，升级人工（ESCALATE）",
+    "max_rounds_exceeded": "仍不通过则升级人工（ESCALATE）"
+  },
+  "dispatch": {
+    "queue_path": "runtime/task_queue.json",
+    "dispatch_log": "runtime/dispatch_log.jsonl",
+    "note": "仅 PASS 时下发：写入任务队列（状态 queued）并在下发日志追加记录，由 Agent 4 实时监控"
+  }
+}

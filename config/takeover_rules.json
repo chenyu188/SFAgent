@@ -1,0 +1,294 @@
+{
+  "config_version": "1.0",
+  "station_id": "HRB-HIT-01",
+  "name": "接管判定三层边界规则（L1 智能体自主执行 / L2 人工确认 / L3 人工接管）",
+  "source": "赛题 1.1 附件 模拟数据包 SF-AI-DP-2026-V1 §三/§四/§五 + 团队假设",
+  "note": "本文件为接管判定智能体的规则配置；阈值与关键词可按需修改，但需在报告中标明团队假设。",
+  "levels": {
+    "L1": {
+      "label": "智能体自主执行",
+      "description": "智能体直接生成方案并下发，不需要人工参与",
+      "responsible": "智能体/系统（事后可回退）"
+    },
+    "L2": {
+      "label": "人工确认",
+      "description": "智能体给出候选方案和推荐，人工确认、改选或否决",
+      "responsible": "人工确认人（最终确认责任）"
+    },
+    "L3": {
+      "label": "人工接管",
+      "description": "智能体只提供信息和建议，由人工调度员从头决策",
+      "responsible": "人工调度员"
+    }
+  },
+  "decision_priority": [
+    "1. 检查 L3 硬规则（G01-G06），命中任一即判 L3",
+    "2. 检查 L2 风险规则（G07-G13），命中任一即判 L2",
+    "3. 若 L3、L2 均未命中且满足 G14 自主条件，判 L1",
+    "4. 输出命中规则、理由、候选、推荐、回退条件与责任归属"
+  ],
+  "thresholds": {
+    "high_value_threshold_yuan": 5000,
+    "auto_min_slack_minutes": 15,
+    "candidate_tie_epsilon_minutes": 0,
+    "service_minutes_per_order": 4,
+    "confirmation_timeout_seconds": 30,
+    "max_reject_before_takeover": 2,
+    "fallback_rate_limit": 0.1,
+    "history_takeover_failures": 2,
+    "connector_walk_speed_m_per_min": 80
+  },
+  "keywords": {
+    "weather_stop": [
+      "停派",
+      "封路",
+      "红色预警",
+      "暴雪",
+      "道路封闭"
+    ],
+    "weather_warning": [
+      "中雪",
+      "大雪",
+      "降雪",
+      "结冰",
+      "预警",
+      "能见度较低"
+    ],
+    "high_risk_item_features": [
+      "贵重物品",
+      "需本人签收",
+      "需冷藏",
+      "冷冻",
+      "生鲜",
+      "易腐",
+      "有保质期"
+    ],
+    "history_controversy_exception_types": [
+      "拒收",
+      "退货"
+    ],
+    "history_auto_retry_exception_types": [
+      "无人接",
+      "无法进入"
+    ]
+  },
+  "candidate_pool": {
+    "include_couriers": true,
+    "include_vehicles": true,
+    "courier_conditions": [
+      "online == true",
+      "point.zone_id ∈ courier.service_areas",
+      "当前路线任务数 < capacity_orders"
+    ],
+    "vehicle_conditions": [
+      "online == true 且 status != 'maintenance'",
+      "point.zone_id ∈ vehicle.service_areas",
+      "当前时间在 operating_hours 内",
+      "对应 routing_mode 的路网能到达 point.access_node"
+    ],
+    "route_rule": "沿 map edges 做 Dijkstra（按 routing.json 模式过滤道路），人工模式加 connector_edges 接驳；禁止点位直线跳跃"
+  },
+  "rules": [
+    {
+      "rule_id": "G01",
+      "level": "L3",
+      "name": "数据不完整或点位无效",
+      "observable_condition": "订单 norm_x/norm_y 匹配不到地图 24 个 delivery_points，或 address 为空，或 deadline <= eligible_at",
+      "action": "停止自动处理，生成人工工单核实数据"
+    },
+    {
+      "rule_id": "G02",
+      "level": "L3",
+      "name": "时效不可行",
+      "observable_condition": "eligible_at >= deadline，或所有候选路线 slack_minutes < 0（无可行候选）",
+      "action": "列出不可行原因，交人工调整/改派/改约"
+    },
+    {
+      "rule_id": "G03",
+      "level": "L3",
+      "name": "无可用运力",
+      "observable_condition": "候选池为空（片区内无在线收派员/无人车、容量已满、无人车维护中且无人工可替代、道路不可达）",
+      "action": "提示人工跨片区调人或启用备用运力"
+    },
+    {
+      "rule_id": "G04",
+      "level": "L3",
+      "name": "停派级天气",
+      "observable_condition": "weather_forecast 文本包含 keywords.weather_stop 中任一关键词",
+      "action": "人工决定是否暂停派送 / 调整时效"
+    },
+    {
+      "rule_id": "G05",
+      "level": "L3",
+      "name": "历史多次失败或争议异常",
+      "observable_condition": "delivery_history 解析后失败次数 >= thresholds.history_takeover_failures，或历史 exception_type ∈ keywords.history_controversy_exception_types",
+      "action": "人工联系客户并核实处理"
+    },
+    {
+      "rule_id": "G06",
+      "level": "L3",
+      "name": "高价值件异常",
+      "observable_condition": "已派单后发生异常且 (item_price >= high_value_threshold_yuan 或 item_features 含“贵重物品”)",
+      "action": "人工接管处理异常，不允许智能体自主处置"
+    },
+    {
+      "rule_id": "G07",
+      "level": "L2",
+      "name": "高价值件首次派单",
+      "observable_condition": "item_price >= thresholds.high_value_threshold_yuan 或 item_features 含“贵重物品”",
+      "action": "智能体给出候选+推荐，人工确认；签收时须人工核验"
+    },
+    {
+      "rule_id": "G08",
+      "level": "L2",
+      "name": "客户特殊要求 / 高风险物品",
+      "observable_condition": "customer_note 非空，或 item_features（按 ; 拆分）命中 keywords.high_risk_item_features 任一",
+      "action": "智能体给出候选+推荐，人工确认"
+    },
+    {
+      "rule_id": "G09",
+      "level": "L2",
+      "name": "天气预警",
+      "observable_condition": "weather_forecast 文本包含 keywords.weather_warning 中任一关键词（且未命中 G04）",
+      "action": "智能体给出候选+推荐，人工确认是否继续/改约/延时"
+    },
+    {
+      "rule_id": "G10",
+      "level": "L2",
+      "name": "时效余量不足",
+      "observable_condition": "0 <= best_slack_minutes <= thresholds.auto_min_slack_minutes",
+      "action": "智能体给出候选+推荐，人工确认"
+    },
+    {
+      "rule_id": "G11",
+      "level": "L2",
+      "name": "最优候选并列",
+      "observable_condition": "存在第二个候选且 gap = best_slack_minutes - second_slack_minutes <= thresholds.candidate_tie_epsilon_minutes",
+      "action": "智能体列出并列候选与推荐，人工选择"
+    },
+    {
+      "rule_id": "G12",
+      "level": "L2",
+      "name": "异常后重新派送",
+      "observable_condition": "delivery_history 非空且失败次数 < thresholds.history_takeover_failures（通常 1 次）",
+      "action": "智能体给出候选+推荐，人工确认地址/联系结果"
+    },
+    {
+      "rule_id": "G13",
+      "level": "L2",
+      "name": "物品价格未知",
+      "observable_condition": "item_price 为空（price_basis 为“按品类估值-低/中/高”）",
+      "action": "智能体给出候选+推荐，人工确认是否按高价值处理"
+    },
+    {
+      "rule_id": "G14",
+      "level": "L1",
+      "name": "可自主执行",
+      "observable_condition": "G01-G13 均未命中，且 best_slack_minutes > thresholds.auto_min_slack_minutes，最优候选唯一（gap > candidate_tie_epsilon_minutes），所有站点 slack >= 0",
+      "action": "智能体直接下发最优候选并写入回执"
+    }
+  ],
+  "exception_routing": {
+    "note": "已派单后发生异常时的分流规则（后续异常重调度模块使用）",
+    "改址": {
+      "L1": "新地址在同一点位/同片区、路网可重算且 best_slack > 15 分钟、非高价值/无特殊要求",
+      "L2": "跨点位/跨片区、余量 <= 15 分钟、需人工确认新地址可行性",
+      "L3": "新地址超出服务范围、无可行路线、高价值件"
+    },
+    "无人接": {
+      "L1": "首次发生且当日仍可二次派送/改约（时间余量 > 15 分钟）",
+      "L2": "需要跨天改约或客户联系结果需确认",
+      "L3": "第 2 次及以上无人接"
+    },
+    "无法进入": {
+      "L1": "首次发生、记录原因并自动转驿站/二次派送（路线可行）",
+      "L2": "园区/门禁原因需人工协调",
+      "L3": "重复无法进入或高价值件"
+    },
+    "拒收": {
+      "L1": "非高价值、非破损争议，智能体触发退回流程并释放运力",
+      "L2": "破损/争议/退货原因需核实",
+      "L3": "高价值件、客户投诉争议"
+    },
+    "退货": {
+      "L1": "非高价值、非破损争议，智能体触发退货流程并释放运力",
+      "L2": "破损/争议/退货原因需核实",
+      "L3": "高价值件、客户投诉争议"
+    },
+    "天气突变": {
+      "L1": "预警但受影响订单重算后全部可行且 best_slack > 15 分钟",
+      "L2": "部分订单余量 <= 15 分钟，或中雪/结冰需人工确认是否继续",
+      "L3": "停派/封路/大面积不可行，需人工决定暂停"
+    }
+  },
+  "fallback": {
+    "L1": {
+      "conditions": [
+        "下发后回执延迟或写入失败",
+        "下发前二次校验候选签名变化（路线/容量/片区变化）",
+        "执行中出现需 L2/L3 的异常",
+        "高价值件签收核验未通过"
+      ],
+      "actions": [
+        "原任务不生效或撤回，转入 L2/L3",
+        "回执未知时冻结重发并人工核对"
+      ],
+      "responsible": "智能体/系统；人工接管后转人工"
+    },
+    "L2": {
+      "conditions": [
+        "确认等待超过 confirmation_timeout_seconds（30 秒）",
+        "连续整组否决达到 max_reject_before_takeover（2 次）",
+        "人工确认后路线/候选发生变化"
+      ],
+      "actions": [
+        "超时或两次否决 → 转 L3",
+        "路线变化 → 回退重算；仍变化 → 转 L3"
+      ],
+      "responsible": "人工确认人"
+    },
+    "L3": {
+      "conditions": [
+        "人工决策后仍无可行方案",
+        "客户失联升级"
+      ],
+      "actions": [
+        "保持人工工单，不自动恢复"
+      ],
+      "responsible": "人工调度员"
+    },
+    "global_circuit_breaker": {
+      "condition": "已核实 L1 回退率下界（L1 撤回数 / L1 生效数）> thresholds.fallback_rate_limit（10%）",
+      "action": "自动暂停新增 L1，需主管复测批准后恢复；恢复仅对后续订单生效",
+      "responsible": "主管审批"
+    }
+  },
+  "output_schema": {
+    "required_fields": [
+      "dispatch_id",
+      "level",
+      "level_label",
+      "rules",
+      "reason",
+      "evaluated_at",
+      "point",
+      "candidates",
+      "excluded",
+      "recommended",
+      "fallback_conditions",
+      "responsible"
+    ],
+    "candidate_fields": [
+      "resource_id",
+      "resource_type",
+      "name",
+      "routing_mode",
+      "distance_m",
+      "connector_m",
+      "eta_minutes",
+      "eta_at",
+      "slack_minutes",
+      "valid"
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "config_version": "1.1",
+  "station_id": "HRB-HIT-01",
+  "name": "顺丰速运·哈尔滨工业大学网点（模拟）",
+  "city": "哈尔滨市",
+  "district": "南岗区",
+  "address": "哈尔滨市南岗区西大直街92号繁荣小区内（模拟定位）",
+  "reference_location": "参考公开信息中的顺丰速运（哈工大一校区店）：南岗区西大直街92号繁荣小区内，营业时间 08:00–20:00；坐标与门牌均为模拟",
+  "timezone": "Asia/Shanghai",
+  "business_hours": {
+    "open": "08:00",
+    "close": "20:00",
+    "cutoff": "18:30"
+  },
+  "map": {
+    "map_id": "HRB-HIT-MAP-V1",
+    "image": "../data/map/hit_station_map.png",
+    "data": "../data/map/hit_station_map.json",
+    "coordinate_unit": "米（局部平面直角坐标，x 向东、y 向北，非真实经纬度）",
+    "path_search": "在 map 数据集的 nodes + edges 上做最短路搜索（Dijkstra/A*）；edge 长度见 length_m",
+    "connector_edges": "connector_edges（点位接入路网的末端接驳边，长度 offset_m）"
+  },
+  "station_node": "ST",
+  "service_areas": [
+    {
+      "zone_id": "A",
+      "name": "校园片区",
+      "description": "哈尔滨工业大学一校区内部及门口"
+    },
+    {
+      "zone_id": "B",
+      "name": "繁荣片区",
+      "description": "繁荣街、复华街、曲线街、公司街、海城街北侧住宅区"
+    },
+    {
+      "zone_id": "C",
+      "name": "西大直街片区",
+      "description": "西大直街沿线写字楼与教化街商圈"
+    },
+    {
+      "zone_id": "D",
+      "name": "和兴片区",
+      "description": "和兴路、学府路沿线住宅与地铁口"
+    }
+  ],
+  "defaults": {
+    "courier_capacity_orders": 40,
+    "courier_daily_max_orders": 140,
+    "courier_ebike_speed_m_per_min": 150,
+    "courier_walk_speed_m_per_min": 80,
+    "vehicle_capacity_orders": 36,
+    "vehicle_campus_speed_m_per_min": 133,
+    "service_minutes_per_order": 4,
+    "high_value_threshold": 5000,
+    "road_access_rule": "人工可走全部道路（含步行小径）；无人车仅可走 access 包含 vehicle 的道路"
+  },
+  "fixed_config": true,
+  "note": "网点固定配置；人员姓名、车辆编号、点位与坐标均为赛事原型模拟数据。参数取值参考公开资料后在 config/README.md 中注明依据与假设。",
+  "routing_config": "config/routing.json"
+}

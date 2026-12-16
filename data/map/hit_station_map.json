@@ -1,0 +1,2808 @@
+{
+  "map_id": "HRB-HIT-MAP-V1",
+  "version": "1.0",
+  "name": "顺丰哈工大网点服务地图（模拟）",
+  "station_id": "HRB-HIT-01",
+  "coordinate_system": {
+    "type": "local_planar_meters",
+    "unit": "米",
+    "x_axis": "向东",
+    "y_axis": "向北",
+    "origin": "地图左下角 (0,0) 为模拟参考原点，非真实经纬度"
+  },
+  "extent": {
+    "x": [
+      0,
+      1400
+    ],
+    "y": [
+      0,
+      1000
+    ]
+  },
+  "scale": {
+    "pixels_per_meter_note": "以 extent 与 PNG 画布比例为准；比例尺见 PNG 左下角"
+  },
+  "station": {
+    "station_id": "HRB-HIT-01",
+    "name": "顺丰速运·哈尔滨工业大学网点（模拟）",
+    "node_id": "ST",
+    "x": 615,
+    "y": 725,
+    "address": "哈尔滨市南岗区西大直街92号繁荣小区内（模拟定位）"
+  },
+  "service_boundary": [
+    [
+      15,
+      870
+    ],
+    [
+      70,
+      970
+    ],
+    [
+      300,
+      985
+    ],
+    [
+      480,
+      955
+    ],
+    [
+      650,
+      985
+    ],
+    [
+      880,
+      1000
+    ],
+    [
+      1090,
+      985
+    ],
+    [
+      1230,
+      930
+    ],
+    [
+      1320,
+      790
+    ],
+    [
+      1370,
+      640
+    ],
+    [
+      1320,
+      460
+    ],
+    [
+      1240,
+      250
+    ],
+    [
+      1160,
+      90
+    ],
+    [
+      1040,
+      30
+    ],
+    [
+      870,
+      10
+    ],
+    [
+      640,
+      20
+    ],
+    [
+      430,
+      35
+    ],
+    [
+      330,
+      130
+    ],
+    [
+      180,
+      110
+    ],
+    [
+      80,
+      220
+    ],
+    [
+      40,
+      430
+    ],
+    [
+      15,
+      620
+    ]
+  ],
+  "zones": [
+    {
+      "zone_id": "A",
+      "name": "校园片区",
+      "note": "哈尔滨工业大学一校区内部及门口"
+    },
+    {
+      "zone_id": "B",
+      "name": "繁荣片区",
+      "note": "繁荣街、复华街、曲线街、公司街、海城街北侧住宅区"
+    },
+    {
+      "zone_id": "C",
+      "name": "西大直街片区",
+      "note": "西大直街沿线写字楼与教化街商圈"
+    },
+    {
+      "zone_id": "D",
+      "name": "和兴片区",
+      "note": "和兴路、学府路沿线住宅与地铁口"
+    }
+  ],
+  "nodes": [
+    {
+      "node_id": "XDZ_W",
+      "name": "西大直街西口",
+      "x": 60,
+      "y": 580,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "HX_X1",
+      "name": "西大直街×和兴路",
+      "x": 210,
+      "y": 610,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "XDZ_2",
+      "name": "西大直街×曲线街",
+      "x": 380,
+      "y": 645,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "XDZ_3",
+      "name": "西大直街×复华街",
+      "x": 600,
+      "y": 688,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "XDZ_4",
+      "name": "西大直街×公司街",
+      "x": 800,
+      "y": 710,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "XDZ_5",
+      "name": "西大直街×海城街",
+      "x": 960,
+      "y": 728,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "XDZ_6",
+      "name": "西大直街×教化街",
+      "x": 1100,
+      "y": 745,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "XDZ_E",
+      "name": "西大直街东口",
+      "x": 1290,
+      "y": 765,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "HX_NN",
+      "name": "和兴路北口",
+      "x": 70,
+      "y": 930,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "HX_N",
+      "name": "和兴路×繁荣街",
+      "x": 130,
+      "y": 780,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "HX_X2",
+      "name": "和兴路×学府路",
+      "x": 290,
+      "y": 420,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "HX_S1",
+      "name": "和兴路南段",
+      "x": 350,
+      "y": 240,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "HX_S2",
+      "name": "和兴路南口",
+      "x": 420,
+      "y": 60,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "XF_W",
+      "name": "学府路西口",
+      "x": 40,
+      "y": 180,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "XF_M",
+      "name": "学府路中段",
+      "x": 170,
+      "y": 320,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "JIAO_N",
+      "name": "教化街北口",
+      "x": 1120,
+      "y": 950,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "JIAO_0",
+      "name": "教化街北段",
+      "x": 1110,
+      "y": 850,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "JIAO_1",
+      "name": "教化街×校园东门",
+      "x": 1070,
+      "y": 520,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "JIAO_2",
+      "name": "教化街×校园南路",
+      "x": 1040,
+      "y": 330,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "JIAO_S",
+      "name": "教化街南口",
+      "x": 1010,
+      "y": 100,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "FAN_W",
+      "name": "繁荣街西段",
+      "x": 230,
+      "y": 790,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "FAN_1",
+      "name": "繁荣街×曲线街",
+      "x": 330,
+      "y": 800,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "FAN_2",
+      "name": "繁荣街×复华街",
+      "x": 600,
+      "y": 820,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "FAN_3",
+      "name": "繁荣街×公司街",
+      "x": 820,
+      "y": 855,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "FAN_4",
+      "name": "繁荣街×海城街",
+      "x": 1020,
+      "y": 915,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "FH_M",
+      "name": "复华街中段",
+      "x": 600,
+      "y": 760,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "ST",
+      "name": "顺丰哈工大网点",
+      "x": 615,
+      "y": 725,
+      "node_type": "station"
+    },
+    {
+      "node_id": "QX_M",
+      "name": "曲线街中段",
+      "x": 350,
+      "y": 720,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "GS_M",
+      "name": "公司街中段",
+      "x": 810,
+      "y": 800,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "HC_M",
+      "name": "海城街中段",
+      "x": 975,
+      "y": 820,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "HC_N",
+      "name": "海城街北口",
+      "x": 1050,
+      "y": 980,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "GATE_N",
+      "name": "工大正门",
+      "x": 620,
+      "y": 640,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "MAIN",
+      "name": "工大主楼",
+      "x": 650,
+      "y": 540,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "LIB",
+      "name": "工大图书馆",
+      "x": 760,
+      "y": 555,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "DORM",
+      "name": "工大12公寓",
+      "x": 850,
+      "y": 515,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "GYM",
+      "name": "工大体育馆",
+      "x": 780,
+      "y": 430,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "EAST_GATE",
+      "name": "工大东门",
+      "x": 930,
+      "y": 565,
+      "node_type": "road_point"
+    },
+    {
+      "node_id": "WEST_PLAZA",
+      "name": "工大西广场",
+      "x": 510,
+      "y": 560,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "SOUTH",
+      "name": "工大南门",
+      "x": 680,
+      "y": 350,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "SOUTH_W",
+      "name": "校园西南路口",
+      "x": 500,
+      "y": 430,
+      "node_type": "intersection"
+    },
+    {
+      "node_id": "EAST_S",
+      "name": "校园东南路口",
+      "x": 920,
+      "y": 400,
+      "node_type": "road_point"
+    }
+  ],
+  "roads": [
+    {
+      "id": "R01",
+      "name": "西大直街",
+      "klass": "主干道",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 1245.0,
+      "nodes": [
+        "XDZ_W",
+        "HX_X1",
+        "XDZ_2",
+        "XDZ_3",
+        "XDZ_4",
+        "XDZ_5",
+        "XDZ_6",
+        "XDZ_E"
+      ],
+      "polyline": [
+        [
+          60,
+          580
+        ],
+        [
+          210,
+          610
+        ],
+        [
+          380,
+          645
+        ],
+        [
+          600,
+          688
+        ],
+        [
+          800,
+          710
+        ],
+        [
+          960,
+          728
+        ],
+        [
+          1100,
+          745
+        ],
+        [
+          1290,
+          765
+        ]
+      ],
+      "edges": [
+        "E001",
+        "E002",
+        "E003",
+        "E004",
+        "E005",
+        "E006",
+        "E007"
+      ]
+    },
+    {
+      "id": "R02",
+      "name": "和兴路",
+      "klass": "主干道",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 938.5,
+      "nodes": [
+        "HX_NN",
+        "HX_N",
+        "HX_X1",
+        "HX_X2",
+        "HX_S1",
+        "HX_S2"
+      ],
+      "polyline": [
+        [
+          70,
+          930
+        ],
+        [
+          130,
+          780
+        ],
+        [
+          210,
+          610
+        ],
+        [
+          290,
+          420
+        ],
+        [
+          350,
+          240
+        ],
+        [
+          420,
+          60
+        ]
+      ],
+      "edges": [
+        "E008",
+        "E009",
+        "E010",
+        "E011",
+        "E012"
+      ]
+    },
+    {
+      "id": "R03",
+      "name": "学府路",
+      "klass": "主干道",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 347.2,
+      "nodes": [
+        "XF_W",
+        "XF_M",
+        "HX_X2"
+      ],
+      "polyline": [
+        [
+          40,
+          180
+        ],
+        [
+          170,
+          320
+        ],
+        [
+          290,
+          420
+        ]
+      ],
+      "edges": [
+        "E013",
+        "E014"
+      ]
+    },
+    {
+      "id": "R04",
+      "name": "教化街",
+      "klass": "主干道",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 857.3,
+      "nodes": [
+        "JIAO_N",
+        "JIAO_0",
+        "XDZ_6",
+        "JIAO_1",
+        "JIAO_2",
+        "JIAO_S"
+      ],
+      "polyline": [
+        [
+          1120,
+          950
+        ],
+        [
+          1110,
+          850
+        ],
+        [
+          1100,
+          745
+        ],
+        [
+          1070,
+          520
+        ],
+        [
+          1040,
+          330
+        ],
+        [
+          1010,
+          100
+        ]
+      ],
+      "edges": [
+        "E015",
+        "E016",
+        "E017",
+        "E018",
+        "E019"
+      ]
+    },
+    {
+      "id": "R05",
+      "name": "繁荣街",
+      "klass": "次干道",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 1009.2,
+      "nodes": [
+        "HX_N",
+        "FAN_W",
+        "FAN_1",
+        "FAN_2",
+        "FAN_3",
+        "FAN_4",
+        "JIAO_N"
+      ],
+      "polyline": [
+        [
+          130,
+          780
+        ],
+        [
+          230,
+          790
+        ],
+        [
+          330,
+          800
+        ],
+        [
+          600,
+          820
+        ],
+        [
+          820,
+          855
+        ],
+        [
+          1020,
+          915
+        ],
+        [
+          1120,
+          950
+        ]
+      ],
+      "edges": [
+        "E020",
+        "E021",
+        "E022",
+        "E023",
+        "E024",
+        "E025"
+      ]
+    },
+    {
+      "id": "R06",
+      "name": "复华街",
+      "klass": "次干道",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 138.0,
+      "nodes": [
+        "FAN_2",
+        "FH_M",
+        "ST",
+        "XDZ_3"
+      ],
+      "polyline": [
+        [
+          600,
+          820
+        ],
+        [
+          600,
+          760
+        ],
+        [
+          615,
+          725
+        ],
+        [
+          600,
+          688
+        ]
+      ],
+      "edges": [
+        "E026",
+        "E027",
+        "E028"
+      ]
+    },
+    {
+      "id": "R07",
+      "name": "曲线街",
+      "klass": "次干道",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 163.3,
+      "nodes": [
+        "XDZ_2",
+        "QX_M",
+        "FAN_1"
+      ],
+      "polyline": [
+        [
+          380,
+          645
+        ],
+        [
+          350,
+          720
+        ],
+        [
+          330,
+          800
+        ]
+      ],
+      "edges": [
+        "E029",
+        "E030"
+      ]
+    },
+    {
+      "id": "R08",
+      "name": "公司街",
+      "klass": "次干道",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 146.5,
+      "nodes": [
+        "XDZ_4",
+        "GS_M",
+        "FAN_3"
+      ],
+      "polyline": [
+        [
+          800,
+          710
+        ],
+        [
+          810,
+          800
+        ],
+        [
+          820,
+          855
+        ]
+      ],
+      "edges": [
+        "E031",
+        "E032"
+      ]
+    },
+    {
+      "id": "R09",
+      "name": "海城街",
+      "klass": "次干道",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 269.9,
+      "nodes": [
+        "XDZ_5",
+        "HC_M",
+        "FAN_4",
+        "HC_N"
+      ],
+      "polyline": [
+        [
+          960,
+          728
+        ],
+        [
+          975,
+          820
+        ],
+        [
+          1020,
+          915
+        ],
+        [
+          1050,
+          980
+        ]
+      ],
+      "edges": [
+        "E033",
+        "E034",
+        "E035"
+      ]
+    },
+    {
+      "id": "R10",
+      "name": "校园主路",
+      "klass": "校园道路",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 348.8,
+      "nodes": [
+        "XDZ_3",
+        "GATE_N",
+        "MAIN",
+        "SOUTH"
+      ],
+      "polyline": [
+        [
+          600,
+          688
+        ],
+        [
+          620,
+          640
+        ],
+        [
+          650,
+          540
+        ],
+        [
+          680,
+          350
+        ]
+      ],
+      "edges": [
+        "E036",
+        "E037",
+        "E038"
+      ]
+    },
+    {
+      "id": "R11",
+      "name": "校园中轴路",
+      "klass": "校园道路",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 450.9,
+      "nodes": [
+        "MAIN",
+        "LIB",
+        "DORM",
+        "EAST_GATE",
+        "JIAO_1"
+      ],
+      "polyline": [
+        [
+          650,
+          540
+        ],
+        [
+          760,
+          555
+        ],
+        [
+          850,
+          515
+        ],
+        [
+          930,
+          565
+        ],
+        [
+          1070,
+          520
+        ]
+      ],
+      "edges": [
+        "E039",
+        "E040",
+        "E041",
+        "E042"
+      ]
+    },
+    {
+      "id": "R12",
+      "name": "校园西路",
+      "klass": "校园道路",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 296.7,
+      "nodes": [
+        "XDZ_2",
+        "WEST_PLAZA",
+        "MAIN"
+      ],
+      "polyline": [
+        [
+          380,
+          645
+        ],
+        [
+          510,
+          560
+        ],
+        [
+          650,
+          540
+        ]
+      ],
+      "edges": [
+        "E043",
+        "E044"
+      ]
+    },
+    {
+      "id": "R13",
+      "name": "校园南路",
+      "klass": "校园道路",
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "length_m": 692.5,
+      "nodes": [
+        "WEST_PLAZA",
+        "SOUTH_W",
+        "GYM",
+        "EAST_S",
+        "JIAO_2"
+      ],
+      "polyline": [
+        [
+          510,
+          560
+        ],
+        [
+          500,
+          430
+        ],
+        [
+          780,
+          430
+        ],
+        [
+          920,
+          400
+        ],
+        [
+          1040,
+          330
+        ]
+      ],
+      "edges": [
+        "E045",
+        "E046",
+        "E047",
+        "E048"
+      ]
+    },
+    {
+      "id": "R14",
+      "name": "校园步行道",
+      "klass": "步行小径",
+      "access": [
+        "human"
+      ],
+      "length_m": 236.7,
+      "nodes": [
+        "LIB",
+        "GYM",
+        "DORM"
+      ],
+      "polyline": [
+        [
+          760,
+          555
+        ],
+        [
+          780,
+          430
+        ],
+        [
+          850,
+          515
+        ]
+      ],
+      "edges": [
+        "E049",
+        "E050"
+      ]
+    },
+    {
+      "id": "R15",
+      "name": "校园南支路",
+      "klass": "步行小径",
+      "access": [
+        "human"
+      ],
+      "length_m": 197.0,
+      "nodes": [
+        "SOUTH",
+        "SOUTH_W"
+      ],
+      "polyline": [
+        [
+          680,
+          350
+        ],
+        [
+          500,
+          430
+        ]
+      ],
+      "edges": [
+        "E051"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "E001",
+      "road_id": "R01",
+      "road_name": "西大直街",
+      "road_class": "主干道",
+      "from_node": "XDZ_W",
+      "to_node": "HX_X1",
+      "length_m": 153.0,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E002",
+      "road_id": "R01",
+      "road_name": "西大直街",
+      "road_class": "主干道",
+      "from_node": "HX_X1",
+      "to_node": "XDZ_2",
+      "length_m": 173.6,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E003",
+      "road_id": "R01",
+      "road_name": "西大直街",
+      "road_class": "主干道",
+      "from_node": "XDZ_2",
+      "to_node": "XDZ_3",
+      "length_m": 224.2,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E004",
+      "road_id": "R01",
+      "road_name": "西大直街",
+      "road_class": "主干道",
+      "from_node": "XDZ_3",
+      "to_node": "XDZ_4",
+      "length_m": 201.2,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E005",
+      "road_id": "R01",
+      "road_name": "西大直街",
+      "road_class": "主干道",
+      "from_node": "XDZ_4",
+      "to_node": "XDZ_5",
+      "length_m": 161.0,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E006",
+      "road_id": "R01",
+      "road_name": "西大直街",
+      "road_class": "主干道",
+      "from_node": "XDZ_5",
+      "to_node": "XDZ_6",
+      "length_m": 141.0,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E007",
+      "road_id": "R01",
+      "road_name": "西大直街",
+      "road_class": "主干道",
+      "from_node": "XDZ_6",
+      "to_node": "XDZ_E",
+      "length_m": 191.0,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E008",
+      "road_id": "R02",
+      "road_name": "和兴路",
+      "road_class": "主干道",
+      "from_node": "HX_NN",
+      "to_node": "HX_N",
+      "length_m": 161.6,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E009",
+      "road_id": "R02",
+      "road_name": "和兴路",
+      "road_class": "主干道",
+      "from_node": "HX_N",
+      "to_node": "HX_X1",
+      "length_m": 187.9,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E010",
+      "road_id": "R02",
+      "road_name": "和兴路",
+      "road_class": "主干道",
+      "from_node": "HX_X1",
+      "to_node": "HX_X2",
+      "length_m": 206.2,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E011",
+      "road_id": "R02",
+      "road_name": "和兴路",
+      "road_class": "主干道",
+      "from_node": "HX_X2",
+      "to_node": "HX_S1",
+      "length_m": 189.7,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E012",
+      "road_id": "R02",
+      "road_name": "和兴路",
+      "road_class": "主干道",
+      "from_node": "HX_S1",
+      "to_node": "HX_S2",
+      "length_m": 193.1,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E013",
+      "road_id": "R03",
+      "road_name": "学府路",
+      "road_class": "主干道",
+      "from_node": "XF_W",
+      "to_node": "XF_M",
+      "length_m": 191.0,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E014",
+      "road_id": "R03",
+      "road_name": "学府路",
+      "road_class": "主干道",
+      "from_node": "XF_M",
+      "to_node": "HX_X2",
+      "length_m": 156.2,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E015",
+      "road_id": "R04",
+      "road_name": "教化街",
+      "road_class": "主干道",
+      "from_node": "JIAO_N",
+      "to_node": "JIAO_0",
+      "length_m": 100.5,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E016",
+      "road_id": "R04",
+      "road_name": "教化街",
+      "road_class": "主干道",
+      "from_node": "JIAO_0",
+      "to_node": "XDZ_6",
+      "length_m": 105.5,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E017",
+      "road_id": "R04",
+      "road_name": "教化街",
+      "road_class": "主干道",
+      "from_node": "XDZ_6",
+      "to_node": "JIAO_1",
+      "length_m": 227.0,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E018",
+      "road_id": "R04",
+      "road_name": "教化街",
+      "road_class": "主干道",
+      "from_node": "JIAO_1",
+      "to_node": "JIAO_2",
+      "length_m": 192.4,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E019",
+      "road_id": "R04",
+      "road_name": "教化街",
+      "road_class": "主干道",
+      "from_node": "JIAO_2",
+      "to_node": "JIAO_S",
+      "length_m": 231.9,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E020",
+      "road_id": "R05",
+      "road_name": "繁荣街",
+      "road_class": "次干道",
+      "from_node": "HX_N",
+      "to_node": "FAN_W",
+      "length_m": 100.5,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E021",
+      "road_id": "R05",
+      "road_name": "繁荣街",
+      "road_class": "次干道",
+      "from_node": "FAN_W",
+      "to_node": "FAN_1",
+      "length_m": 100.5,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E022",
+      "road_id": "R05",
+      "road_name": "繁荣街",
+      "road_class": "次干道",
+      "from_node": "FAN_1",
+      "to_node": "FAN_2",
+      "length_m": 270.7,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E023",
+      "road_id": "R05",
+      "road_name": "繁荣街",
+      "road_class": "次干道",
+      "from_node": "FAN_2",
+      "to_node": "FAN_3",
+      "length_m": 222.8,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E024",
+      "road_id": "R05",
+      "road_name": "繁荣街",
+      "road_class": "次干道",
+      "from_node": "FAN_3",
+      "to_node": "FAN_4",
+      "length_m": 208.8,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E025",
+      "road_id": "R05",
+      "road_name": "繁荣街",
+      "road_class": "次干道",
+      "from_node": "FAN_4",
+      "to_node": "JIAO_N",
+      "length_m": 105.9,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E026",
+      "road_id": "R06",
+      "road_name": "复华街",
+      "road_class": "次干道",
+      "from_node": "FAN_2",
+      "to_node": "FH_M",
+      "length_m": 60.0,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E027",
+      "road_id": "R06",
+      "road_name": "复华街",
+      "road_class": "次干道",
+      "from_node": "FH_M",
+      "to_node": "ST",
+      "length_m": 38.1,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E028",
+      "road_id": "R06",
+      "road_name": "复华街",
+      "road_class": "次干道",
+      "from_node": "ST",
+      "to_node": "XDZ_3",
+      "length_m": 39.9,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E029",
+      "road_id": "R07",
+      "road_name": "曲线街",
+      "road_class": "次干道",
+      "from_node": "XDZ_2",
+      "to_node": "QX_M",
+      "length_m": 80.8,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E030",
+      "road_id": "R07",
+      "road_name": "曲线街",
+      "road_class": "次干道",
+      "from_node": "QX_M",
+      "to_node": "FAN_1",
+      "length_m": 82.5,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E031",
+      "road_id": "R08",
+      "road_name": "公司街",
+      "road_class": "次干道",
+      "from_node": "XDZ_4",
+      "to_node": "GS_M",
+      "length_m": 90.6,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E032",
+      "road_id": "R08",
+      "road_name": "公司街",
+      "road_class": "次干道",
+      "from_node": "GS_M",
+      "to_node": "FAN_3",
+      "length_m": 55.9,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E033",
+      "road_id": "R09",
+      "road_name": "海城街",
+      "road_class": "次干道",
+      "from_node": "XDZ_5",
+      "to_node": "HC_M",
+      "length_m": 93.2,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E034",
+      "road_id": "R09",
+      "road_name": "海城街",
+      "road_class": "次干道",
+      "from_node": "HC_M",
+      "to_node": "FAN_4",
+      "length_m": 105.1,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E035",
+      "road_id": "R09",
+      "road_name": "海城街",
+      "road_class": "次干道",
+      "from_node": "FAN_4",
+      "to_node": "HC_N",
+      "length_m": 71.6,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E036",
+      "road_id": "R10",
+      "road_name": "校园主路",
+      "road_class": "校园道路",
+      "from_node": "XDZ_3",
+      "to_node": "GATE_N",
+      "length_m": 52.0,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E037",
+      "road_id": "R10",
+      "road_name": "校园主路",
+      "road_class": "校园道路",
+      "from_node": "GATE_N",
+      "to_node": "MAIN",
+      "length_m": 104.4,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E038",
+      "road_id": "R10",
+      "road_name": "校园主路",
+      "road_class": "校园道路",
+      "from_node": "MAIN",
+      "to_node": "SOUTH",
+      "length_m": 192.4,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E039",
+      "road_id": "R11",
+      "road_name": "校园中轴路",
+      "road_class": "校园道路",
+      "from_node": "MAIN",
+      "to_node": "LIB",
+      "length_m": 111.0,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E040",
+      "road_id": "R11",
+      "road_name": "校园中轴路",
+      "road_class": "校园道路",
+      "from_node": "LIB",
+      "to_node": "DORM",
+      "length_m": 98.5,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E041",
+      "road_id": "R11",
+      "road_name": "校园中轴路",
+      "road_class": "校园道路",
+      "from_node": "DORM",
+      "to_node": "EAST_GATE",
+      "length_m": 94.3,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E042",
+      "road_id": "R11",
+      "road_name": "校园中轴路",
+      "road_class": "校园道路",
+      "from_node": "EAST_GATE",
+      "to_node": "JIAO_1",
+      "length_m": 147.1,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E043",
+      "road_id": "R12",
+      "road_name": "校园西路",
+      "road_class": "校园道路",
+      "from_node": "XDZ_2",
+      "to_node": "WEST_PLAZA",
+      "length_m": 155.3,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E044",
+      "road_id": "R12",
+      "road_name": "校园西路",
+      "road_class": "校园道路",
+      "from_node": "WEST_PLAZA",
+      "to_node": "MAIN",
+      "length_m": 141.4,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E045",
+      "road_id": "R13",
+      "road_name": "校园南路",
+      "road_class": "校园道路",
+      "from_node": "WEST_PLAZA",
+      "to_node": "SOUTH_W",
+      "length_m": 130.4,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E046",
+      "road_id": "R13",
+      "road_name": "校园南路",
+      "road_class": "校园道路",
+      "from_node": "SOUTH_W",
+      "to_node": "GYM",
+      "length_m": 280.0,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E047",
+      "road_id": "R13",
+      "road_name": "校园南路",
+      "road_class": "校园道路",
+      "from_node": "GYM",
+      "to_node": "EAST_S",
+      "length_m": 143.2,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E048",
+      "road_id": "R13",
+      "road_name": "校园南路",
+      "road_class": "校园道路",
+      "from_node": "EAST_S",
+      "to_node": "JIAO_2",
+      "length_m": 138.9,
+      "access": [
+        "human",
+        "vehicle"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E049",
+      "road_id": "R14",
+      "road_name": "校园步行道",
+      "road_class": "步行小径",
+      "from_node": "LIB",
+      "to_node": "GYM",
+      "length_m": 126.6,
+      "access": [
+        "human"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E050",
+      "road_id": "R14",
+      "road_name": "校园步行道",
+      "road_class": "步行小径",
+      "from_node": "GYM",
+      "to_node": "DORM",
+      "length_m": 110.1,
+      "access": [
+        "human"
+      ],
+      "bidirectional": true
+    },
+    {
+      "edge_id": "E051",
+      "road_id": "R15",
+      "road_name": "校园南支路",
+      "road_class": "步行小径",
+      "from_node": "SOUTH",
+      "to_node": "SOUTH_W",
+      "length_m": 197.0,
+      "access": [
+        "human"
+      ],
+      "bidirectional": true
+    }
+  ],
+  "connector_edges": [
+    {
+      "connector_id": "XP01",
+      "point_id": "P01",
+      "from_node": "MAIN",
+      "to_x": 640,
+      "to_y": 555,
+      "length_m": 18.0,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          650,
+          540
+        ],
+        [
+          640,
+          555
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP02",
+      "point_id": "P02",
+      "from_node": "LIB",
+      "to_x": 775,
+      "to_y": 570,
+      "length_m": 21.2,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          760,
+          555
+        ],
+        [
+          775,
+          570
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP03",
+      "point_id": "P03",
+      "from_node": "DORM",
+      "to_x": 870,
+      "to_y": 525,
+      "length_m": 22.4,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          850,
+          515
+        ],
+        [
+          870,
+          525
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP04",
+      "point_id": "P04",
+      "from_node": "GYM",
+      "to_x": 765,
+      "to_y": 415,
+      "length_m": 21.2,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          780,
+          430
+        ],
+        [
+          765,
+          415
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP05",
+      "point_id": "P05",
+      "from_node": "EAST_GATE",
+      "to_x": 950,
+      "to_y": 570,
+      "length_m": 20.6,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          930,
+          565
+        ],
+        [
+          950,
+          570
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP06",
+      "point_id": "P06",
+      "from_node": "WEST_PLAZA",
+      "to_x": 495,
+      "to_y": 570,
+      "length_m": 18.0,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          510,
+          560
+        ],
+        [
+          495,
+          570
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP07",
+      "point_id": "P07",
+      "from_node": "SOUTH",
+      "to_x": 695,
+      "to_y": 335,
+      "length_m": 21.2,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          680,
+          350
+        ],
+        [
+          695,
+          335
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP08",
+      "point_id": "P08",
+      "from_node": "FAN_2",
+      "to_x": 575,
+      "to_y": 840,
+      "length_m": 32.0,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          600,
+          820
+        ],
+        [
+          575,
+          840
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP09",
+      "point_id": "P09",
+      "from_node": "FAN_1",
+      "to_x": 305,
+      "to_y": 825,
+      "length_m": 35.4,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          330,
+          800
+        ],
+        [
+          305,
+          825
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP10",
+      "point_id": "P10",
+      "from_node": "FH_M",
+      "to_x": 630,
+      "to_y": 755,
+      "length_m": 30.4,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          600,
+          760
+        ],
+        [
+          630,
+          755
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP11",
+      "point_id": "P11",
+      "from_node": "FAN_2",
+      "to_x": 625,
+      "to_y": 845,
+      "length_m": 35.4,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          600,
+          820
+        ],
+        [
+          625,
+          845
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP12",
+      "point_id": "P12",
+      "from_node": "QX_M",
+      "to_x": 325,
+      "to_y": 735,
+      "length_m": 29.2,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          350,
+          720
+        ],
+        [
+          325,
+          735
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP13",
+      "point_id": "P13",
+      "from_node": "GS_M",
+      "to_x": 838,
+      "to_y": 805,
+      "length_m": 28.4,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          810,
+          800
+        ],
+        [
+          838,
+          805
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP14",
+      "point_id": "P14",
+      "from_node": "HC_M",
+      "to_x": 1003,
+      "to_y": 825,
+      "length_m": 28.4,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          975,
+          820
+        ],
+        [
+          1003,
+          825
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP15",
+      "point_id": "P15",
+      "from_node": "XDZ_4",
+      "to_x": 800,
+      "to_y": 740,
+      "length_m": 30.0,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          800,
+          710
+        ],
+        [
+          800,
+          740
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP16",
+      "point_id": "P16",
+      "from_node": "XDZ_5",
+      "to_x": 960,
+      "to_y": 755,
+      "length_m": 27.0,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          960,
+          728
+        ],
+        [
+          960,
+          755
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP17",
+      "point_id": "P17",
+      "from_node": "JIAO_1",
+      "to_x": 1095,
+      "to_y": 540,
+      "length_m": 32.0,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          1070,
+          520
+        ],
+        [
+          1095,
+          540
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP18",
+      "point_id": "P18",
+      "from_node": "JIAO_0",
+      "to_x": 1140,
+      "to_y": 860,
+      "length_m": 31.6,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          1110,
+          850
+        ],
+        [
+          1140,
+          860
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP19",
+      "point_id": "P19",
+      "from_node": "GATE_N",
+      "to_x": 645,
+      "to_y": 650,
+      "length_m": 26.9,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          620,
+          640
+        ],
+        [
+          645,
+          650
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP20",
+      "point_id": "P20",
+      "from_node": "HX_X1",
+      "to_x": 232,
+      "to_y": 632,
+      "length_m": 31.1,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          210,
+          610
+        ],
+        [
+          232,
+          632
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP21",
+      "point_id": "P21",
+      "from_node": "HX_X2",
+      "to_x": 260,
+      "to_y": 435,
+      "length_m": 33.5,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          290,
+          420
+        ],
+        [
+          260,
+          435
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP22",
+      "point_id": "P22",
+      "from_node": "HX_S1",
+      "to_x": 380,
+      "to_y": 250,
+      "length_m": 31.6,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          350,
+          240
+        ],
+        [
+          380,
+          250
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP23",
+      "point_id": "P23",
+      "from_node": "XF_M",
+      "to_x": 190,
+      "to_y": 335,
+      "length_m": 25.0,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          170,
+          320
+        ],
+        [
+          190,
+          335
+        ]
+      ]
+    },
+    {
+      "connector_id": "XP24",
+      "point_id": "P24",
+      "from_node": "HX_N",
+      "to_x": 160,
+      "to_y": 798,
+      "length_m": 35.0,
+      "access": [
+        "human"
+      ],
+      "connector_type": "point_access",
+      "note": "点位到路网接入节点的末端接驳边；仅人工末端可用，无人车停靠接入节点后由人工完成上门",
+      "geometry": [
+        [
+          130,
+          780
+        ],
+        [
+          160,
+          798
+        ]
+      ]
+    }
+  ],
+  "graph_meta": {
+    "directed": false,
+    "weight": "length_m",
+    "node_count": 41,
+    "edge_count": 51,
+    "connector_edge_count": 24,
+    "modes": {
+      "human_walk": {
+        "access": [
+          "human"
+        ],
+        "road_classes": [
+          "主干道",
+          "次干道",
+          "校园道路",
+          "步行小径"
+        ]
+      },
+      "human_ebike": {
+        "access": [
+          "human"
+        ],
+        "road_classes": [
+          "主干道",
+          "次干道",
+          "校园道路"
+        ]
+      },
+      "unmanned_campus_vehicle": {
+        "access": [
+          "vehicle"
+        ],
+        "road_classes": [
+          "主干道",
+          "次干道",
+          "校园道路"
+        ]
+      },
+      "unmanned_shuttle": {
+        "access": [
+          "vehicle"
+        ],
+        "road_classes": [
+          "主干道",
+          "次干道",
+          "校园道路"
+        ]
+      }
+    },
+    "path_rule": "路径只能在 roads/edges 上沿相邻节点前进，禁止点位之间的直线跳跃；起点/终点为点位时先经 connector_edges 接入 access_node（无人车只走 vehicle 边，不进入 connector 末端）",
+    "routing_config": "config/routing.json"
+  },
+  "delivery_points": [
+    {
+      "point_id": "P01",
+      "name": "工大一校区·主楼",
+      "category": "校园",
+      "zone_id": "A",
+      "address": "南岗区西大直街92号（工大主楼）",
+      "x": 640,
+      "y": 555,
+      "access_node": "MAIN",
+      "note": "校园核心楼宇",
+      "offset_m": 18.0
+    },
+    {
+      "point_id": "P02",
+      "name": "工大一校区·图书馆",
+      "category": "校园",
+      "zone_id": "A",
+      "address": "哈尔滨工业大学一校区图书馆",
+      "x": 775,
+      "y": 570,
+      "access_node": "LIB",
+      "note": "",
+      "offset_m": 21.2
+    },
+    {
+      "point_id": "P03",
+      "name": "工大一校区·12公寓",
+      "category": "校园",
+      "zone_id": "A",
+      "address": "哈尔滨工业大学一校区12公寓",
+      "x": 870,
+      "y": 525,
+      "access_node": "DORM",
+      "note": "顺丰校园服务点所在公寓",
+      "offset_m": 22.4
+    },
+    {
+      "point_id": "P04",
+      "name": "工大一校区·体育馆",
+      "category": "校园",
+      "zone_id": "A",
+      "address": "哈尔滨工业大学一校区体育馆",
+      "x": 765,
+      "y": 415,
+      "access_node": "GYM",
+      "note": "",
+      "offset_m": 21.2
+    },
+    {
+      "point_id": "P05",
+      "name": "工大一校区·东门驿站",
+      "category": "快递驿站",
+      "zone_id": "A",
+      "address": "工大东门教化街侧驿站",
+      "x": 950,
+      "y": 570,
+      "access_node": "EAST_GATE",
+      "note": "可代收/暂存",
+      "offset_m": 20.6
+    },
+    {
+      "point_id": "P06",
+      "name": "工大一校区·西广场",
+      "category": "校园",
+      "zone_id": "A",
+      "address": "工大西广场实验楼群",
+      "x": 495,
+      "y": 570,
+      "access_node": "WEST_PLAZA",
+      "note": "",
+      "offset_m": 18.0
+    },
+    {
+      "point_id": "P07",
+      "name": "工大一校区·南门实验楼",
+      "category": "校园",
+      "zone_id": "A",
+      "address": "工大南门材料/航天实验楼",
+      "x": 695,
+      "y": 335,
+      "access_node": "SOUTH",
+      "note": "",
+      "offset_m": 21.2
+    },
+    {
+      "point_id": "P08",
+      "name": "繁荣小区·南区",
+      "category": "住宅",
+      "zone_id": "B",
+      "address": "南岗区繁荣街112号繁荣小区南区",
+      "x": 575,
+      "y": 840,
+      "access_node": "FAN_2",
+      "note": "网点所在小区",
+      "offset_m": 32.0
+    },
+    {
+      "point_id": "P09",
+      "name": "繁荣小区·北区",
+      "category": "住宅",
+      "zone_id": "B",
+      "address": "南岗区繁荣街北侧繁荣小区",
+      "x": 305,
+      "y": 825,
+      "access_node": "FAN_1",
+      "note": "",
+      "offset_m": 35.4
+    },
+    {
+      "point_id": "P10",
+      "name": "复华小区·南区",
+      "category": "住宅",
+      "zone_id": "B",
+      "address": "南岗区复华街复华小区南区",
+      "x": 630,
+      "y": 755,
+      "access_node": "FH_M",
+      "note": "",
+      "offset_m": 30.4
+    },
+    {
+      "point_id": "P11",
+      "name": "复华小区·北区",
+      "category": "住宅",
+      "zone_id": "B",
+      "address": "南岗区繁荣街复华小区北区",
+      "x": 625,
+      "y": 845,
+      "access_node": "FAN_2",
+      "note": "",
+      "offset_m": 35.4
+    },
+    {
+      "point_id": "P12",
+      "name": "曲线街社区",
+      "category": "住宅",
+      "zone_id": "B",
+      "address": "南岗区曲线街居民区",
+      "x": 325,
+      "y": 735,
+      "access_node": "QX_M",
+      "note": "",
+      "offset_m": 29.2
+    },
+    {
+      "point_id": "P13",
+      "name": "公司街小区",
+      "category": "住宅",
+      "zone_id": "B",
+      "address": "南岗区公司街小区",
+      "x": 838,
+      "y": 805,
+      "access_node": "GS_M",
+      "note": "",
+      "offset_m": 28.4
+    },
+    {
+      "point_id": "P14",
+      "name": "海城街小区",
+      "category": "住宅",
+      "zone_id": "B",
+      "address": "南岗区海城街小区",
+      "x": 1003,
+      "y": 825,
+      "access_node": "HC_M",
+      "note": "",
+      "offset_m": 28.4
+    },
+    {
+      "point_id": "P15",
+      "name": "西大直街·写字楼A座",
+      "category": "写字楼",
+      "zone_id": "C",
+      "address": "南岗区西大直街写字楼A座（模拟）",
+      "x": 800,
+      "y": 740,
+      "access_node": "XDZ_4",
+      "note": "",
+      "offset_m": 30.0
+    },
+    {
+      "point_id": "P16",
+      "name": "西大直街·写字楼B座",
+      "category": "写字楼",
+      "zone_id": "C",
+      "address": "南岗区西大直街写字楼B座（模拟）",
+      "x": 960,
+      "y": 755,
+      "access_node": "XDZ_5",
+      "note": "",
+      "offset_m": 27.0
+    },
+    {
+      "point_id": "P17",
+      "name": "教化电子城",
+      "category": "写字楼",
+      "zone_id": "C",
+      "address": "南岗区教化街电子商城（模拟）",
+      "x": 1095,
+      "y": 540,
+      "access_node": "JIAO_1",
+      "note": "",
+      "offset_m": 32.0
+    },
+    {
+      "point_id": "P18",
+      "name": "教化街公寓",
+      "category": "住宅",
+      "zone_id": "C",
+      "address": "南岗区教化街北段公寓",
+      "x": 1140,
+      "y": 860,
+      "access_node": "JIAO_0",
+      "note": "",
+      "offset_m": 31.6
+    },
+    {
+      "point_id": "P19",
+      "name": "工大正门快递柜",
+      "category": "快递驿站",
+      "zone_id": "C",
+      "address": "西大直街工大正门智能快递柜",
+      "x": 645,
+      "y": 650,
+      "access_node": "GATE_N",
+      "note": "无人车接驳点",
+      "offset_m": 26.9
+    },
+    {
+      "point_id": "P20",
+      "name": "和兴路地铁口",
+      "category": "交通枢纽",
+      "zone_id": "D",
+      "address": "和兴路地铁站出入口（模拟）",
+      "x": 232,
+      "y": 632,
+      "access_node": "HX_X1",
+      "note": "",
+      "offset_m": 31.1
+    },
+    {
+      "point_id": "P21",
+      "name": "和兴花园（模拟）",
+      "category": "住宅",
+      "zone_id": "D",
+      "address": "和兴路东侧住宅小区（模拟）",
+      "x": 260,
+      "y": 435,
+      "access_node": "HX_X2",
+      "note": "",
+      "offset_m": 33.5
+    },
+    {
+      "point_id": "P22",
+      "name": "林兴社区（模拟）",
+      "category": "住宅",
+      "zone_id": "D",
+      "address": "和兴路南段林兴社区（模拟）",
+      "x": 380,
+      "y": 250,
+      "access_node": "HX_S1",
+      "note": "",
+      "offset_m": 31.6
+    },
+    {
+      "point_id": "P23",
+      "name": "学府路驿站",
+      "category": "快递驿站",
+      "zone_id": "D",
+      "address": "学府路中段驿站（模拟）",
+      "x": 190,
+      "y": 335,
+      "access_node": "XF_M",
+      "note": "",
+      "offset_m": 25.0
+    },
+    {
+      "point_id": "P24",
+      "name": "和兴路商业街",
+      "category": "写字楼",
+      "zone_id": "D",
+      "address": "和兴路北段商业街（模拟）",
+      "x": 160,
+      "y": 798,
+      "access_node": "HX_N",
+      "note": "",
+      "offset_m": 35.0
+    }
+  ],
+  "landmarks": [
+    {
+      "name": "哈尔滨工业大学（一校区）",
+      "kind": "campus",
+      "polygon": [
+        [
+          430,
+          640
+        ],
+        [
+          600,
+          678
+        ],
+        [
+          800,
+          703
+        ],
+        [
+          1000,
+          700
+        ],
+        [
+          1060,
+          520
+        ],
+        [
+          1030,
+          350
+        ],
+        [
+          925,
+          295
+        ],
+        [
+          860,
+          350
+        ],
+        [
+          700,
+          320
+        ],
+        [
+          525,
+          430
+        ],
+        [
+          465,
+          555
+        ]
+      ]
+    },
+    {
+      "name": "繁荣小区",
+      "kind": "residential",
+      "polygon": [
+        [
+          240,
+          748
+        ],
+        [
+          360,
+          752
+        ],
+        [
+          382,
+          828
+        ],
+        [
+          252,
+          840
+        ]
+      ]
+    },
+    {
+      "name": "复华小区",
+      "kind": "residential",
+      "polygon": [
+        [
+          525,
+          765
+        ],
+        [
+          700,
+          775
+        ],
+        [
+          715,
+          835
+        ],
+        [
+          540,
+          845
+        ]
+      ]
+    },
+    {
+      "name": "海城小区",
+      "kind": "residential",
+      "polygon": [
+        [
+          905,
+          765
+        ],
+        [
+          1005,
+          772
+        ],
+        [
+          1020,
+          862
+        ],
+        [
+          925,
+          862
+        ]
+      ]
+    }
+  ],
+  "legend": {
+    "node_types": [
+      "station",
+      "intersection",
+      "road_point"
+    ],
+    "road_classes": [
+      "主干道",
+      "次干道",
+      "校园道路",
+      "步行小径"
+    ],
+    "access": {
+      "human": "全部道路可通行",
+      "vehicle": "仅可通行 access 含 vehicle 的道路"
+    },
+    "point_categories": [
+      "校园",
+      "住宅",
+      "写字楼",
+      "快递驿站",
+      "交通枢纽"
+    ]
+  },
+  "note": "所有坐标、地址与名称均为赛事原型模拟数据；街道布局参考哈尔滨市南岗区哈工大周边真实路名。"
+}

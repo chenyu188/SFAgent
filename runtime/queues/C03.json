@@ -1,0 +1,2618 @@
+{
+ "resource_id": "C03",
+ "resource_type": "courier",
+ "name": "周立明",
+ "routing_mode": "human_ebike",
+ "home_node": "ST",
+ "op_start": 1797292800,
+ "op_end": 1797336000,
+ "status": "waiting",
+ "current_node": "ST",
+ "current_trip": null,
+ "current_point": null,
+ "delay_minutes": 0,
+ "assigned_orders": 130,
+ "trips": [
+  {
+   "trip_no": 1,
+   "load": 7,
+   "distance_m": 1304.1,
+   "depart_at": 1797294120,
+   "return_at": 1797295392,
+   "return_path_nodes": [
+    "FH_M",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P14",
+     "point_name": "海城街小区",
+     "access_node": "HC_M",
+     "order_count": 1,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "XDZ_3",
+      "XDZ_4",
+      "XDZ_5",
+      "HC_M"
+     ],
+     "drive_minutes": 3.3,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797294339,
+     "service_start_at": 1797294339,
+     "service_end_at": 1797294579,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600271",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797293940,
+       "planned_service_end": 1797294579,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P13",
+     "point_name": "公司街小区",
+     "access_node": "GS_M",
+     "order_count": 4,
+     "from_node": "HC_M",
+     "path_nodes": [
+      "HC_M",
+      "XDZ_5",
+      "XDZ_4",
+      "GS_M"
+     ],
+     "drive_minutes": 2.3,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797294739,
+     "service_start_at": 1797294739,
+     "service_end_at": 1797294979,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600506",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300060,
+       "eligible_at": 1797294120,
+       "planned_service_end": 1797294979,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600477",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300180,
+       "eligible_at": 1797294120,
+       "planned_service_end": 1797294979,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600200",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300300,
+       "eligible_at": 1797294000,
+       "planned_service_end": 1797294979,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600058",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797293880,
+       "planned_service_end": 1797294979,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "point_id": "P10",
+     "point_name": "复华小区·南区",
+     "access_node": "FH_M",
+     "order_count": 2,
+     "from_node": "GS_M",
+     "path_nodes": [
+      "GS_M",
+      "FAN_3",
+      "FAN_2",
+      "FH_M"
+     ],
+     "drive_minutes": 2.26,
+     "handoff_minutes": 0.38,
+     "arrive_at": 1797295137,
+     "service_start_at": 1797295137,
+     "service_end_at": 1797295377,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600474",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300000,
+       "eligible_at": 1797293820,
+       "planned_service_end": 1797295377,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600203",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300180,
+       "eligible_at": 1797294120,
+       "planned_service_end": 1797295377,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 2,
+   "load": 12,
+   "distance_m": 1880.9,
+   "depart_at": 1797295440,
+   "return_at": 1797297195,
+   "return_path_nodes": [
+    "HC_M",
+    "XDZ_5",
+    "XDZ_4",
+    "XDZ_3",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P10",
+     "point_name": "复华小区·南区",
+     "access_node": "FH_M",
+     "order_count": 5,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "FH_M"
+     ],
+     "drive_minutes": 0.25,
+     "handoff_minutes": 0.38,
+     "arrive_at": 1797295478,
+     "service_start_at": 1797295478,
+     "service_end_at": 1797295718,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600485",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300120,
+       "eligible_at": 1797294780,
+       "planned_service_end": 1797295718,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600164",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300180,
+       "eligible_at": 1797294360,
+       "planned_service_end": 1797295718,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600187",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300240,
+       "eligible_at": 1797294540,
+       "planned_service_end": 1797295718,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600471",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797295440,
+       "planned_service_end": 1797295718,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600525",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797295020,
+       "planned_service_end": 1797295718,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P09",
+     "point_name": "繁荣小区·北区",
+     "access_node": "FAN_1",
+     "order_count": 1,
+     "from_node": "FH_M",
+     "path_nodes": [
+      "FH_M",
+      "FAN_2",
+      "FAN_1"
+     ],
+     "drive_minutes": 2.2,
+     "handoff_minutes": 0.44,
+     "arrive_at": 1797295877,
+     "service_start_at": 1797295877,
+     "service_end_at": 1797296117,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600443",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300060,
+       "eligible_at": 1797294240,
+       "planned_service_end": 1797296117,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "point_id": "P13",
+     "point_name": "公司街小区",
+     "access_node": "GS_M",
+     "order_count": 4,
+     "from_node": "FAN_1",
+     "path_nodes": [
+      "FAN_1",
+      "FAN_2",
+      "FAN_3",
+      "GS_M"
+     ],
+     "drive_minutes": 3.66,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797296358,
+     "service_start_at": 1797296358,
+     "service_end_at": 1797296598,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600186",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300000,
+       "eligible_at": 1797294120,
+       "planned_service_end": 1797296598,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600317",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300180,
+       "eligible_at": 1797295080,
+       "planned_service_end": 1797296598,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600247",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300240,
+       "eligible_at": 1797294300,
+       "planned_service_end": 1797296598,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600355",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797295200,
+       "planned_service_end": 1797296598,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 4,
+     "point_id": "P14",
+     "point_name": "海城街小区",
+     "access_node": "HC_M",
+     "order_count": 2,
+     "from_node": "GS_M",
+     "path_nodes": [
+      "GS_M",
+      "XDZ_4",
+      "XDZ_5",
+      "HC_M"
+     ],
+     "drive_minutes": 2.3,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797296757,
+     "service_start_at": 1797296757,
+     "service_end_at": 1797296997,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600341",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300060,
+       "eligible_at": 1797294540,
+       "planned_service_end": 1797296997,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600357",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797295140,
+       "planned_service_end": 1797296997,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 3,
+   "load": 13,
+   "distance_m": 923.2,
+   "depart_at": 1797297195,
+   "return_at": 1797298569,
+   "return_path_nodes": [
+    "FH_M",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P12",
+     "point_name": "曲线街社区",
+     "access_node": "QX_M",
+     "order_count": 4,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "XDZ_3",
+      "XDZ_2",
+      "QX_M"
+     ],
+     "drive_minutes": 2.3,
+     "handoff_minutes": 0.36,
+     "arrive_at": 1797297355,
+     "service_start_at": 1797297355,
+     "service_end_at": 1797297595,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600309",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300300,
+       "eligible_at": 1797295440,
+       "planned_service_end": 1797297595,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600082",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797294240,
+       "planned_service_end": 1797297595,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600368",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797294540,
+       "planned_service_end": 1797297595,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600177",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797296700,
+       "planned_service_end": 1797297595,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P11",
+     "point_name": "复华小区·北区",
+     "access_node": "FAN_2",
+     "order_count": 6,
+     "from_node": "QX_M",
+     "path_nodes": [
+      "QX_M",
+      "FAN_1",
+      "FAN_2"
+     ],
+     "drive_minutes": 2.35,
+     "handoff_minutes": 0.44,
+     "arrive_at": 1797297763,
+     "service_start_at": 1797297763,
+     "service_end_at": 1797298003,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600462",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300000,
+       "eligible_at": 1797294540,
+       "planned_service_end": 1797298003,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600230",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300120,
+       "eligible_at": 1797294000,
+       "planned_service_end": 1797298003,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600454",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300240,
+       "eligible_at": 1797295080,
+       "planned_service_end": 1797298003,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600100",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797294300,
+       "planned_service_end": 1797298003,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600241",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797294480,
+       "planned_service_end": 1797298003,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600298",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797294780,
+       "planned_service_end": 1797298003,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "point_id": "P08",
+     "point_name": "繁荣小区·南区",
+     "access_node": "FAN_2",
+     "order_count": 2,
+     "from_node": "FAN_2",
+     "path_nodes": [
+      "FAN_2"
+     ],
+     "drive_minutes": 0.0,
+     "handoff_minutes": 0.4,
+     "arrive_at": 1797298027,
+     "service_start_at": 1797298027,
+     "service_end_at": 1797298267,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600206",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300000,
+       "eligible_at": 1797294240,
+       "planned_service_end": 1797298267,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600218",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300300,
+       "eligible_at": 1797294360,
+       "planned_service_end": 1797298267,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 4,
+     "point_id": "P10",
+     "point_name": "复华小区·南区",
+     "access_node": "FH_M",
+     "order_count": 1,
+     "from_node": "FAN_2",
+     "path_nodes": [
+      "FAN_2",
+      "FH_M"
+     ],
+     "drive_minutes": 0.4,
+     "handoff_minutes": 0.38,
+     "arrive_at": 1797298313,
+     "service_start_at": 1797298313,
+     "service_end_at": 1797298553,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600204",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797297060,
+       "planned_service_end": 1797298553,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 4,
+   "load": 1,
+   "distance_m": 228.2,
+   "depart_at": 1797298569,
+   "return_at": 1797298911,
+   "return_path_nodes": [
+    "FAN_2",
+    "FH_M",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P08",
+     "point_name": "繁荣小区·南区",
+     "access_node": "FAN_2",
+     "order_count": 1,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "FH_M",
+      "FAN_2"
+     ],
+     "drive_minutes": 0.65,
+     "handoff_minutes": 0.4,
+     "arrive_at": 1797298632,
+     "service_start_at": 1797298632,
+     "service_end_at": 1797298872,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600499",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797300000,
+       "eligible_at": 1797296640,
+       "planned_service_end": 1797298872,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 5,
+   "load": 7,
+   "distance_m": 825.6,
+   "depart_at": 1797301380,
+   "return_at": 1797302211,
+   "return_path_nodes": [
+    "FH_M",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P12",
+     "point_name": "曲线街社区",
+     "access_node": "QX_M",
+     "order_count": 3,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "XDZ_3",
+      "XDZ_2",
+      "QX_M"
+     ],
+     "drive_minutes": 2.3,
+     "handoff_minutes": 0.36,
+     "arrive_at": 1797301540,
+     "service_start_at": 1797301540,
+     "service_end_at": 1797301780,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600789",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307320,
+       "eligible_at": 1797301260,
+       "planned_service_end": 1797301780,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600706",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301260,
+       "planned_service_end": 1797301780,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600769",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301320,
+       "planned_service_end": 1797301780,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P10",
+     "point_name": "复华小区·南区",
+     "access_node": "FH_M",
+     "order_count": 4,
+     "from_node": "QX_M",
+     "path_nodes": [
+      "QX_M",
+      "XDZ_2",
+      "XDZ_3",
+      "ST",
+      "FH_M"
+     ],
+     "drive_minutes": 2.55,
+     "handoff_minutes": 0.38,
+     "arrive_at": 1797301956,
+     "service_start_at": 1797301956,
+     "service_end_at": 1797302196,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600928",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307200,
+       "eligible_at": 1797300900,
+       "planned_service_end": 1797302196,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601020",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797300960,
+       "planned_service_end": 1797302196,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600682",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301200,
+       "planned_service_end": 1797302196,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600746",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301380,
+       "planned_service_end": 1797302196,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 6,
+   "load": 18,
+   "distance_m": 1225.9,
+   "depart_at": 1797302340,
+   "return_at": 1797303584,
+   "return_path_nodes": [
+    "FAN_2",
+    "FH_M",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P14",
+     "point_name": "海城街小区",
+     "access_node": "HC_M",
+     "order_count": 6,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "XDZ_3",
+      "XDZ_4",
+      "XDZ_5",
+      "HC_M"
+     ],
+     "drive_minutes": 3.3,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797302559,
+     "service_start_at": 1797302559,
+     "service_end_at": 1797302799,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601013",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307320,
+       "eligible_at": 1797301740,
+       "planned_service_end": 1797302799,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601022",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307380,
+       "eligible_at": 1797301260,
+       "planned_service_end": 1797302799,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600669",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307380,
+       "eligible_at": 1797301740,
+       "planned_service_end": 1797302799,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600879",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307380,
+       "eligible_at": 1797302220,
+       "planned_service_end": 1797302799,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600565",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301140,
+       "planned_service_end": 1797302799,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600721",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301440,
+       "planned_service_end": 1797302799,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P08",
+     "point_name": "繁荣小区·南区",
+     "access_node": "FAN_2",
+     "order_count": 5,
+     "from_node": "HC_M",
+     "path_nodes": [
+      "HC_M",
+      "FAN_4",
+      "FAN_3",
+      "FAN_2"
+     ],
+     "drive_minutes": 3.58,
+     "handoff_minutes": 0.4,
+     "arrive_at": 1797303038,
+     "service_start_at": 1797303038,
+     "service_end_at": 1797303278,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600670",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307440,
+       "eligible_at": 1797301560,
+       "planned_service_end": 1797303278,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600678",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307440,
+       "eligible_at": 1797301980,
+       "planned_service_end": 1797303278,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600837",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301620,
+       "planned_service_end": 1797303278,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600945",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301980,
+       "planned_service_end": 1797303278,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600738",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797302280,
+       "planned_service_end": 1797303278,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "point_id": "P11",
+     "point_name": "复华小区·北区",
+     "access_node": "FAN_2",
+     "order_count": 7,
+     "from_node": "FAN_2",
+     "path_nodes": [
+      "FAN_2"
+     ],
+     "drive_minutes": 0.0,
+     "handoff_minutes": 0.44,
+     "arrive_at": 1797303305,
+     "service_start_at": 1797303305,
+     "service_end_at": 1797303545,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601029",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307260,
+       "eligible_at": 1797301020,
+       "planned_service_end": 1797303545,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601083",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307380,
+       "eligible_at": 1797301200,
+       "planned_service_end": 1797303545,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600761",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307500,
+       "eligible_at": 1797301740,
+       "planned_service_end": 1797303545,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600572",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307500,
+       "eligible_at": 1797302100,
+       "planned_service_end": 1797303545,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600933",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301920,
+       "planned_service_end": 1797303545,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601010",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797302160,
+       "planned_service_end": 1797303545,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600664",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797302340,
+       "planned_service_end": 1797303545,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 7,
+   "load": 25,
+   "distance_m": 2044.9,
+   "depart_at": 1797303584,
+   "return_at": 1797305655,
+   "return_path_nodes": [
+    "FH_M",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P12",
+     "point_name": "曲线街社区",
+     "access_node": "QX_M",
+     "order_count": 7,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "XDZ_3",
+      "XDZ_2",
+      "QX_M"
+     ],
+     "drive_minutes": 2.3,
+     "handoff_minutes": 0.36,
+     "arrive_at": 1797303744,
+     "service_start_at": 1797303744,
+     "service_end_at": 1797303984,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600616",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307260,
+       "eligible_at": 1797301620,
+       "planned_service_end": 1797303984,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600973",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307320,
+       "eligible_at": 1797302340,
+       "planned_service_end": 1797303984,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600874",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301680,
+       "planned_service_end": 1797303984,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600651",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797302400,
+       "planned_service_end": 1797303984,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600703",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797301560,
+       "planned_service_end": 1797303984,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600953",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797301740,
+       "planned_service_end": 1797303984,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600683",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797302820,
+       "planned_service_end": 1797303984,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P09",
+     "point_name": "繁荣小区·北区",
+     "access_node": "FAN_1",
+     "order_count": 5,
+     "from_node": "QX_M",
+     "path_nodes": [
+      "QX_M",
+      "FAN_1"
+     ],
+     "drive_minutes": 0.55,
+     "handoff_minutes": 0.44,
+     "arrive_at": 1797304043,
+     "service_start_at": 1797304043,
+     "service_end_at": 1797304283,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600608",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307260,
+       "eligible_at": 1797301380,
+       "planned_service_end": 1797304283,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600936",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301740,
+       "planned_service_end": 1797304283,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600637",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301920,
+       "planned_service_end": 1797304283,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600623",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797301020,
+       "planned_service_end": 1797304283,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600881",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797301260,
+       "planned_service_end": 1797304283,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "point_id": "P13",
+     "point_name": "公司街小区",
+     "access_node": "GS_M",
+     "order_count": 5,
+     "from_node": "FAN_1",
+     "path_nodes": [
+      "FAN_1",
+      "FAN_2",
+      "FAN_3",
+      "GS_M"
+     ],
+     "drive_minutes": 3.66,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797304524,
+     "service_start_at": 1797304524,
+     "service_end_at": 1797304764,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600976",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307440,
+       "eligible_at": 1797302520,
+       "planned_service_end": 1797304764,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600559",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301500,
+       "planned_service_end": 1797304764,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600869",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797302040,
+       "planned_service_end": 1797304764,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600846",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797301920,
+       "planned_service_end": 1797304764,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600934",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797302040,
+       "planned_service_end": 1797304764,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 4,
+     "point_id": "P14",
+     "point_name": "海城街小区",
+     "access_node": "HC_M",
+     "order_count": 1,
+     "from_node": "GS_M",
+     "path_nodes": [
+      "GS_M",
+      "XDZ_4",
+      "XDZ_5",
+      "HC_M"
+     ],
+     "drive_minutes": 2.3,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797304924,
+     "service_start_at": 1797304924,
+     "service_end_at": 1797305164,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600645",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797302820,
+       "planned_service_end": 1797305164,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 5,
+     "point_id": "P10",
+     "point_name": "复华小区·南区",
+     "access_node": "FH_M",
+     "order_count": 7,
+     "from_node": "HC_M",
+     "path_nodes": [
+      "HC_M",
+      "XDZ_5",
+      "XDZ_4",
+      "XDZ_3",
+      "ST",
+      "FH_M"
+     ],
+     "drive_minutes": 3.56,
+     "handoff_minutes": 0.38,
+     "arrive_at": 1797305400,
+     "service_start_at": 1797305400,
+     "service_end_at": 1797305640,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600602",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307260,
+       "eligible_at": 1797301260,
+       "planned_service_end": 1797305640,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601009",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307440,
+       "eligible_at": 1797301680,
+       "planned_service_end": 1797305640,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600649",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301560,
+       "planned_service_end": 1797305640,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600913",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797301800,
+       "planned_service_end": 1797305640,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600662",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797302520,
+       "planned_service_end": 1797305640,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600577",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797301680,
+       "planned_service_end": 1797305640,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2600954",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797302160,
+       "planned_service_end": 1797305640,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 8,
+   "load": 2,
+   "distance_m": 258.6,
+   "depart_at": 1797305655,
+   "return_at": 1797306260,
+   "return_path_nodes": [
+    "FH_M",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P08",
+     "point_name": "繁荣小区·南区",
+     "access_node": "FAN_2",
+     "order_count": 1,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "FH_M",
+      "FAN_2"
+     ],
+     "drive_minutes": 0.65,
+     "handoff_minutes": 0.4,
+     "arrive_at": 1797305718,
+     "service_start_at": 1797305718,
+     "service_end_at": 1797305958,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600776",
+       "dispatch_type": "半日",
+       "deadline": 1797314400,
+       "eligible_at": 1797304260,
+       "planned_service_end": 1797305958,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P10",
+     "point_name": "复华小区·南区",
+     "access_node": "FH_M",
+     "order_count": 1,
+     "from_node": "FAN_2",
+     "path_nodes": [
+      "FAN_2",
+      "FH_M"
+     ],
+     "drive_minutes": 0.4,
+     "handoff_minutes": 0.38,
+     "arrive_at": 1797306005,
+     "service_start_at": 1797306005,
+     "service_end_at": 1797306245,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2600808",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797307260,
+       "eligible_at": 1797304260,
+       "planned_service_end": 1797306245,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 9,
+   "load": 7,
+   "distance_m": 1228.6,
+   "depart_at": 1797312600,
+   "return_at": 1797313591,
+   "return_path_nodes": [
+    "HC_M",
+    "XDZ_5",
+    "XDZ_4",
+    "XDZ_3",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P13",
+     "point_name": "公司街小区",
+     "access_node": "GS_M",
+     "order_count": 5,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "XDZ_3",
+      "XDZ_4",
+      "GS_M"
+     ],
+     "drive_minutes": 2.21,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797312754,
+     "service_start_at": 1797312754,
+     "service_end_at": 1797312994,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601497",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318300,
+       "eligible_at": 1797312300,
+       "planned_service_end": 1797312994,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601141",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797311880,
+       "planned_service_end": 1797312994,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601511",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797311940,
+       "planned_service_end": 1797312994,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601307",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312300,
+       "planned_service_end": 1797312994,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601484",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312600,
+       "planned_service_end": 1797312994,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P14",
+     "point_name": "海城街小区",
+     "access_node": "HC_M",
+     "order_count": 2,
+     "from_node": "GS_M",
+     "path_nodes": [
+      "GS_M",
+      "XDZ_4",
+      "XDZ_5",
+      "HC_M"
+     ],
+     "drive_minutes": 2.3,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797313153,
+     "service_start_at": 1797313153,
+     "service_end_at": 1797313393,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601134",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318000,
+       "eligible_at": 1797312540,
+       "planned_service_end": 1797313393,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601106",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312600,
+       "planned_service_end": 1797313393,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 10,
+   "load": 27,
+   "distance_m": 958.6,
+   "depart_at": 1797313591,
+   "return_at": 1797315231,
+   "return_path_nodes": [
+    "FH_M",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P12",
+     "point_name": "曲线街社区",
+     "access_node": "QX_M",
+     "order_count": 10,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "XDZ_3",
+      "XDZ_2",
+      "QX_M"
+     ],
+     "drive_minutes": 2.3,
+     "handoff_minutes": 0.36,
+     "arrive_at": 1797313751,
+     "service_start_at": 1797313751,
+     "service_end_at": 1797313991,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601351",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318060,
+       "eligible_at": 1797312480,
+       "planned_service_end": 1797313991,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601345",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318180,
+       "eligible_at": 1797312480,
+       "planned_service_end": 1797313991,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601392",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318240,
+       "eligible_at": 1797312960,
+       "planned_service_end": 1797313991,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601452",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797311640,
+       "planned_service_end": 1797313991,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601470",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312240,
+       "planned_service_end": 1797313991,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601507",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312360,
+       "planned_service_end": 1797313991,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601109",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312480,
+       "planned_service_end": 1797313991,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601233",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312960,
+       "planned_service_end": 1797313991,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601493",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797313080,
+       "planned_service_end": 1797313991,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601425",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797313260,
+       "planned_service_end": 1797313991,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P09",
+     "point_name": "繁荣小区·北区",
+     "access_node": "FAN_1",
+     "order_count": 3,
+     "from_node": "QX_M",
+     "path_nodes": [
+      "QX_M",
+      "FAN_1"
+     ],
+     "drive_minutes": 0.55,
+     "handoff_minutes": 0.44,
+     "arrive_at": 1797314050,
+     "service_start_at": 1797314050,
+     "service_end_at": 1797314290,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601489",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318000,
+       "eligible_at": 1797313140,
+       "planned_service_end": 1797314290,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601302",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318300,
+       "eligible_at": 1797312360,
+       "planned_service_end": 1797314290,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601504",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312300,
+       "planned_service_end": 1797314290,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "point_id": "P11",
+     "point_name": "复华小区·北区",
+     "access_node": "FAN_2",
+     "order_count": 8,
+     "from_node": "FAN_1",
+     "path_nodes": [
+      "FAN_1",
+      "FAN_2"
+     ],
+     "drive_minutes": 1.8,
+     "handoff_minutes": 0.44,
+     "arrive_at": 1797314425,
+     "service_start_at": 1797314425,
+     "service_end_at": 1797314665,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601397",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318060,
+       "eligible_at": 1797312900,
+       "planned_service_end": 1797314665,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601303",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318180,
+       "eligible_at": 1797312360,
+       "planned_service_end": 1797314665,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601201",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312000,
+       "planned_service_end": 1797314665,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601373",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312000,
+       "planned_service_end": 1797314665,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601322",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312120,
+       "planned_service_end": 1797314665,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601498",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312180,
+       "planned_service_end": 1797314665,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601265",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312480,
+       "planned_service_end": 1797314665,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601271",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797313020,
+       "planned_service_end": 1797314665,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 4,
+     "point_id": "P08",
+     "point_name": "繁荣小区·南区",
+     "access_node": "FAN_2",
+     "order_count": 3,
+     "from_node": "FAN_2",
+     "path_nodes": [
+      "FAN_2"
+     ],
+     "drive_minutes": 0.0,
+     "handoff_minutes": 0.4,
+     "arrive_at": 1797314689,
+     "service_start_at": 1797314689,
+     "service_end_at": 1797314929,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601415",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318060,
+       "eligible_at": 1797312600,
+       "planned_service_end": 1797314929,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601112",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318300,
+       "eligible_at": 1797312900,
+       "planned_service_end": 1797314929,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601214",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312780,
+       "planned_service_end": 1797314929,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 5,
+     "point_id": "P10",
+     "point_name": "复华小区·南区",
+     "access_node": "FH_M",
+     "order_count": 3,
+     "from_node": "FAN_2",
+     "path_nodes": [
+      "FAN_2",
+      "FH_M"
+     ],
+     "drive_minutes": 0.4,
+     "handoff_minutes": 0.38,
+     "arrive_at": 1797314976,
+     "service_start_at": 1797314976,
+     "service_end_at": 1797315216,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601418",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318180,
+       "eligible_at": 1797312720,
+       "planned_service_end": 1797315216,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601331",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312180,
+       "planned_service_end": 1797315216,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601335",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797312360,
+       "planned_service_end": 1797315216,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 11,
+   "load": 3,
+   "distance_m": 1019.0,
+   "depart_at": 1797315231,
+   "return_at": 1797315889,
+   "return_path_nodes": [
+    "HC_M",
+    "XDZ_5",
+    "XDZ_4",
+    "XDZ_3",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P14",
+     "point_name": "海城街小区",
+     "access_node": "HC_M",
+     "order_count": 3,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "XDZ_3",
+      "XDZ_4",
+      "XDZ_5",
+      "HC_M"
+     ],
+     "drive_minutes": 3.3,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797315450,
+     "service_start_at": 1797315450,
+     "service_end_at": 1797315690,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601409",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318120,
+       "eligible_at": 1797313260,
+       "planned_service_end": 1797315690,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601462",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797313560,
+       "planned_service_end": 1797315690,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601363",
+       "dispatch_type": "次日",
+       "deadline": 1797422400,
+       "eligible_at": 1797315000,
+       "planned_service_end": 1797315690,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 12,
+   "load": 1,
+   "distance_m": 106.6,
+   "depart_at": 1797315900,
+   "return_at": 1797316193,
+   "return_path_nodes": [
+    "FH_M",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P10",
+     "point_name": "复华小区·南区",
+     "access_node": "FH_M",
+     "order_count": 1,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "FH_M"
+     ],
+     "drive_minutes": 0.25,
+     "handoff_minutes": 0.38,
+     "arrive_at": 1797315938,
+     "service_start_at": 1797315938,
+     "service_end_at": 1797316178,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601148",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797318180,
+       "eligible_at": 1797315900,
+       "planned_service_end": 1797316178,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 13,
+   "load": 3,
+   "distance_m": 825.6,
+   "depart_at": 1797323580,
+   "return_at": 1797324411,
+   "return_path_nodes": [
+    "QX_M",
+    "XDZ_2",
+    "XDZ_3",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P10",
+     "point_name": "复华小区·南区",
+     "access_node": "FH_M",
+     "order_count": 1,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "FH_M"
+     ],
+     "drive_minutes": 0.25,
+     "handoff_minutes": 0.38,
+     "arrive_at": 1797323618,
+     "service_start_at": 1797323618,
+     "service_end_at": 1797323858,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601770",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797328860,
+       "eligible_at": 1797323580,
+       "planned_service_end": 1797323858,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P12",
+     "point_name": "曲线街社区",
+     "access_node": "QX_M",
+     "order_count": 2,
+     "from_node": "FH_M",
+     "path_nodes": [
+      "FH_M",
+      "ST",
+      "XDZ_3",
+      "XDZ_2",
+      "QX_M"
+     ],
+     "drive_minutes": 2.55,
+     "handoff_minutes": 0.36,
+     "arrive_at": 1797324033,
+     "service_start_at": 1797324033,
+     "service_end_at": 1797324273,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2602082",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797328800,
+       "eligible_at": 1797323220,
+       "planned_service_end": 1797324273,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601868",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797328860,
+       "eligible_at": 1797323340,
+       "planned_service_end": 1797324273,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 14,
+   "load": 2,
+   "distance_m": 231.6,
+   "depart_at": 1797324411,
+   "return_at": 1797324756,
+   "return_path_nodes": [
+    "FAN_2",
+    "FH_M",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P11",
+     "point_name": "复华小区·北区",
+     "access_node": "FAN_2",
+     "order_count": 2,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "FH_M",
+      "FAN_2"
+     ],
+     "drive_minutes": 0.65,
+     "handoff_minutes": 0.44,
+     "arrive_at": 1797324477,
+     "service_start_at": 1797324477,
+     "service_end_at": 1797324717,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601627",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797328800,
+       "eligible_at": 1797324060,
+       "planned_service_end": 1797324717,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      },
+      {
+       "dispatch_id": "SF2601716",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797328800,
+       "eligible_at": 1797324360,
+       "planned_service_end": 1797324717,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "trip_no": 15,
+   "load": 2,
+   "distance_m": 1228.6,
+   "depart_at": 1797324756,
+   "return_at": 1797325747,
+   "return_path_nodes": [
+    "HC_M",
+    "XDZ_5",
+    "XDZ_4",
+    "XDZ_3",
+    "ST"
+   ],
+   "status": "pending",
+   "stops": [
+    {
+     "seq": 1,
+     "point_id": "P13",
+     "point_name": "公司街小区",
+     "access_node": "GS_M",
+     "order_count": 1,
+     "from_node": "ST",
+     "path_nodes": [
+      "ST",
+      "XDZ_3",
+      "XDZ_4",
+      "GS_M"
+     ],
+     "drive_minutes": 2.21,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797324910,
+     "service_start_at": 1797324910,
+     "service_end_at": 1797325150,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2601814",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797328860,
+       "eligible_at": 1797324120,
+       "planned_service_end": 1797325150,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "point_id": "P14",
+     "point_name": "海城街小区",
+     "access_node": "HC_M",
+     "order_count": 1,
+     "from_node": "GS_M",
+     "path_nodes": [
+      "GS_M",
+      "XDZ_4",
+      "XDZ_5",
+      "HC_M"
+     ],
+     "drive_minutes": 2.3,
+     "handoff_minutes": 0.35,
+     "arrive_at": 1797325309,
+     "service_start_at": 1797325309,
+     "service_end_at": 1797325549,
+     "status": "pending",
+     "orders": [
+      {
+       "dispatch_id": "SF2602034",
+       "dispatch_type": "同城两小时",
+       "deadline": 1797328800,
+       "eligible_at": 1797324240,
+       "planned_service_end": 1797325549,
+       "status": "queued",
+       "delivered_at": null,
+       "exception_type": null,
+       "exception_at": null,
+       "late_risk": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "updated_at": 1797293400,
+ "plan_id": "PLAN-20261215-DAY-001",
+ "date": "2026-12-15"
+}

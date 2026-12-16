@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SFAgent · 末端收派调度指挥中心</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ================= 登录页 ================= -->
+  <section id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="login-glow"></div>
+      <div class="logo login-logo">SF</div>
+      <h1>SFAgent <span>末端收派调度指挥中心</span></h1>
+      <p class="login-sub">顺丰速运 · 哈尔滨工业大学网点（模拟）· 调度员工作台</p>
+      <div class="login-field">
+        <label>账号</label>
+        <input id="loginUser" type="text" value="dispatcher" autocomplete="username" placeholder="请输入账号">
+      </div>
+      <div class="login-field">
+        <label>密码</label>
+        <input id="loginPass" type="password" placeholder="请输入密码" autocomplete="current-password">
+      </div>
+      <div id="loginErr" class="login-err"></div>
+      <button id="loginBtn" class="login-btn">登 录</button>
+      <div class="login-hint">演示账号：<code>dispatcher</code>　密码：<code>sf123456</code></div>
+      <div class="login-foot">模拟数据 · 仅用于比赛原型演示</div>
+    </div>
+  </section>
+
+  <!-- ================= 主应用 ================= -->
+  <div id="appView" class="app-shell" style="display:none">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="logo small">SF</div>
+        <div class="side-brand-text"><b>SFAgent</b><small>调度指挥中心</small></div>
+      </div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="pending">
+          <span class="nav-ico">☰</span>
+          <span class="nav-text"><b>调度任务队列</b><small>到港顺序 · 严格顺序处理</small></span>
+        </button>
+        <button class="nav-item" data-view="map">
+          <span class="nav-ico">◎</span>
+          <span class="nav-text"><b>动态地图</b><small>实时态势 · 运力 · 判定</small></span>
+        </button>
+      </nav>
+      <div class="side-info">
+        <div class="side-info-title">系统状态</div>
+        <div class="side-info-row"><span>未完成调度</span><b id="sidePendingCount">0</b></div>
+        <div class="side-info-row"><span>已完成调度</span><b id="sideProcessedCount">0</b></div>
+      </div>
+      <div class="side-foot">
+        <div class="side-user"><span class="user-dot"></span><span id="sideUser">dispatcher</span></div>
+        <button id="logoutBtn" class="logout-btn">退出登录</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-text">
+            <h1 id="pageTitle">调度任务队列</h1>
+            <div class="sub"><span id="stationName">顺丰速运·哈尔滨工业大学网点</span><span class="sep">·</span><span id="stationAddr"></span></div>
+          </div>
+        </div>
+        <div class="plan-pill">
+          <span class="label">当前下发方案</span>
+          <span id="planId" class="mono">--</span>
+          <span id="planState" class="badge">--</span>
+        </div>
+        <div class="clock-box">
+          <div class="clock-label">模拟时钟 · SIM CLOCK</div>
+          <div id="clock" class="clock mono">--:--:--</div>
+          <div id="dateStr" class="date"></div>
+        </div>
+      </header>
+
+      <!-- ---------- 视图 1：调度任务队列（简化版：单表格窗口） ---------- -->
+      <section id="viewPending" class="view">
+        <div class="card queue-window flow-simple">
+          <div class="card-head">
+            <h2>调度任务队列 <span class="sub-title">Agent 1 判定 + Agent 2 思路 → 人工审核 → Agent 3 复核/微调 → 下发</span></h2>
+            <div class="pending-actions">
+              <button id="btnFlowRefresh" class="btn-ghost">刷新</button>
+              <button id="btnBatchApprove" class="btn-primary" disabled>一键批准（已选 0 条 L1）</button>
+            </div>
+          </div>
+          <div class="table-toolbar">
+            <span id="flowMeta" class="meta"></span>
+          </div>
+          <div class="flow-scroll" id="flowScroll">
+            <div class="flow-inner">
+              <div class="flow-head flow-grid">
+                <div class="col-check"><input type="checkbox" id="chkAllL1" title="全选可批准的 L1 任务"></div>
+                <div>任务 / 订单</div>
+                <div>点位</div>
+                <div>物品</div>
+                <div>级别</div>
+                <div>Agent 1 结果</div>
+                <div>Agent 2 思路</div>
+                <div>是否已完成调度</div>
+                <div>操作</div>
+              </div>
+              <div class="flow-vbody" id="flowVBody">
+                <div class="flow-rows" id="flowRows"></div>
+              </div>
+            </div>
+          </div>
+          <div id="flowEmpty" class="empty" style="display:none">暂无任务</div>
+        </div>
+      </section>
+
+      <!-- 任务详情/决策弹窗 -->
+      <div id="taskModal" class="modal-mask" style="display:none">
+        <div class="modal-dialog" role="dialog" aria-modal="true">
+          <div class="modal-head">
+            <div id="modalTitle" class="modal-title"></div>
+            <button id="modalClose" class="modal-close" title="关闭">✕</button>
+          </div>
+          <div id="modalBody" class="modal-body"></div>
+          <div id="modalFoot" class="modal-foot"></div>
+        </div>
+      </div>
+
+      <!-- ---------- 视图 2：动态地图（原态势大屏） ---------- -->
+      <section id="viewMap" class="view" style="display:none">
+        <section class="timeline-bar">
+          <button id="btnPlay" class="play-btn" title="播放/暂停">▶</button>
+          <span class="tl-label">08:00</span>
+          <input id="timeline" class="timeline" type="range" min="0" max="100" step="1" value="0">
+          <span class="tl-label">20:00</span>
+          <select id="speed" class="speed-select">
+            <option value="30">1× · 30 秒/帧</option>
+            <option value="60" selected>2× · 60 秒/帧</option>
+            <option value="300">10× · 5 分钟/帧</option>
+          </select>
+          <div id="logInfo" class="log-info"></div>
+        </section>
+
+        <section class="kpis" id="kpis">
+          <div class="kpi k-total"><div class="kpi-label">订单总数</div><div class="kpi-value" id="kTotal">--</div><div class="kpi-foot" id="kTotalFoot">已排 + 未排</div></div>
+          <div class="kpi k-done"><div class="kpi-label">已送达</div><div class="kpi-value" id="kDone">--</div><div class="kpi-foot"><div class="bar"><i id="kDoneBar"></i></div></div></div>
+          <div class="kpi k-move"><div class="kpi-label">在途 / 服务中</div><div class="kpi-value" id="kMove">--</div><div class="kpi-foot">骑手与无人车执行中</div></div>
+          <div class="kpi k-queue"><div class="kpi-label">待送</div><div class="kpi-value" id="kQueue">--</div><div class="kpi-foot">尚未到达停靠点</div></div>
+          <div class="kpi k-exc"><div class="kpi-label">异常</div><div class="kpi-value" id="kExc">--</div><div class="kpi-foot" id="kExcFoot">改址/拒收/退货/无人接/无法进入</div></div>
+          <div class="kpi k-late"><div class="kpi-label">迟到</div><div class="kpi-value" id="kLate">--</div><div class="kpi-foot" id="kLateFoot">已超时未达 / 超时送达</div></div>
+        </section>
+
+        <main class="layout">
+          <section class="col-left">
+            <div class="card map-card">
+              <div class="card-head">
+                <h2>实时态势地图 <span class="sub-title">工大网点 · 4 片区 · 24 点位 · 实时位置日志 5s</span></h2>
+                <div class="map-legend">
+                  <span><i class="dot st-delivering"></i>配送中</span>
+                  <span><i class="dot st-waiting"></i>待命</span>
+                  <span><i class="dot st-done"></i>已完成</span>
+                  <span><i class="dot st-idle"></i>空闲</span>
+                  <span><i class="sq veh"></i>无人车</span>
+                </div>
+              </div>
+              <div class="map-wrap" id="mapWrap">
+                <svg id="map" viewBox="-40 -40 1480 1090" preserveAspectRatio="xMidYMid meet">
+                  <defs>
+                    <radialGradient id="bgGlow" cx="50%" cy="42%" r="70%">
+                      <stop offset="0%" stop-color="#f8fafc"/>
+                      <stop offset="100%" stop-color="#e6edf6"/>
+                    </radialGradient>
+                    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+                      <feGaussianBlur stdDeviation="6" result="b"/>
+                      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+                      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.5"/>
+                    </filter>
+                  </defs>
+                  <rect x="-40" y="-40" width="1480" height="1090" fill="url(#bgGlow)"/>
+                  <g id="gGrid"></g>
+                  <g id="gLand"></g>
+                  <g id="gRoads"></g>
+                  <g id="gRoadLabels"></g>
+                  <g id="gPoints"></g>
+                  <g id="gRoute"></g>
+                  <g id="gStation"></g>
+                  <g id="gMarkers"></g>
+                </svg>
+                <div id="tooltip" class="tooltip"></div>
+              </div>
+            </div>
+
+            <div class="card queue-card">
+              <div class="card-head">
+                <h2>任务队列详情 <span id="qTitle" class="sub-title"></span></h2>
+                <span id="qMeta" class="meta"></span>
+              </div>
+              <div id="queueDetail" class="queue-detail"><div class="empty">点击地图上的运力或右侧列表查看其任务队列（runtime/queues/&lt;资源ID&gt;.json）</div></div>
+            </div>
+          </section>
+
+          <section class="col-right">
+            <div class="card resources-card">
+              <div class="card-head"><h2>运力队列 <span class="sub-title">runtime/queues/</span></h2><span class="meta" id="resMeta"></span></div>
+              <div id="resourceList" class="resource-list"></div>
+            </div>
+
+            <div class="card judge-card">
+              <div class="card-head"><h2>Agent 1 · 接管判定</h2><span class="tag">位置感知 · LLM-ready</span></div>
+              <div class="judge-input">
+                <input id="judgeId" placeholder="输入派单ID，如 SF2600001" value="SF2600001" autocomplete="off">
+                <button id="judgeBtn">判定</button>
+              </div>
+              <div id="judgeSamples" class="samples"></div>
+              <div id="judgeResult" class="judge-result"><div class="empty">输入派单ID查看 L1 / L2 / L3 判定与 Agent 2 路径推荐（以当前模拟时钟的实时位置计算 ETA）</div></div>
+            </div>
+
+            <div class="card alerts-card">
+              <div class="card-head"><h2>告警流</h2><span class="meta" id="alertMeta"></span></div>
+              <div id="alertList" class="alert-list"><div class="empty">当前无告警</div></div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="footer">
+          <div class="flow">
+            <span class="flow-node"><b>Agent 1</b> 接管判定</span><i>→</i>
+            <span class="flow-node"><b>Agent 2</b> 多件装载 · 路径规划</span><i>→</i>
+            <span class="flow-node"><b>Agent 3</b> 审核 A01–A07 · 退回修订 · 下发</span><i>→</i>
+            <span class="flow-node active"><b>Agent 4</b> 任务队列监控 · 位置日志 5s</span>
+          </div>
+          <div class="foot-note">SFAgent 比赛原型 · 数据均为模拟 · 队列目录 runtime/queues/ · 位置目录 runtime/positions/ · 待处理队列 runtime/pending_queue.json</div>
+        </footer>
+      </section>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

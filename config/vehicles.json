@@ -1,0 +1,167 @@
+{
+  "config_version": "1.1",
+  "station_id": "HRB-HIT-01",
+  "note": "网点固定无人车配置（模拟）；参数参考公开报道中的顺丰校园末端型无人车与网点接驳型无人车。车辆从 home_node（网点）出发，仅可行驶 access 包含 vehicle 的道路。",
+  "parameter_basis": {
+    "校园末端型": "参考青岛/台州高校运营的顺丰 36 格口无人车：长 2.5m、宽 1m、高 1.7m，载重 500kg，36 个格口，最高时速 50 km/h，校园内实际约 8 km/h，续航 140 km，充电 3–4 小时，每天约 10:00–19:00 发车 7–10 趟，开学季日派件约 100–110 件",
+    "网点接驳型": "参考新石器 X3 / 白犀牛 R5 等网点接驳车型：货箱 3–5.5 m³，载重 500kg 级，可装 300–500 件，设计时速 60 km/h，续航 100–120 km",
+    "园区限速": "无人车在网点园区/校园道路按限速换算：8 km/h ≈ 133 米/分钟；接驳车园区限速约 12 km/h ≈ 200 米/分钟（团队假设）",
+    "格口与日派件量": "capacity_orders 对校园末端型取格口数 36；daily_max_orders 取公开报道的 100–110 件/日"
+  },
+  "access_rules": {
+    "allowed_road_access": "vehicle",
+    "allowed_road_classes": [
+      "主干道",
+      "次干道",
+      "校园道路"
+    ],
+    "forbidden_road_classes": [
+      "步行小径"
+    ]
+  },
+  "vehicles": [
+    {
+      "vehicle_id": "V01",
+      "name": "无人配送车-01",
+      "type": "校园末端无人配送车",
+      "model": "36 格口校园无人车（模拟）",
+      "status": "idle",
+      "online": true,
+      "home_node": "ST",
+      "start_x": 615,
+      "start_y": 725,
+      "operating_hours": {
+        "start": "10:00",
+        "end": "19:00"
+      },
+      "capacity_orders": 36,
+      "payload_kg": 500,
+      "compartments": 36,
+      "speed_m_per_min": 133,
+      "design_speed_kmh": 50,
+      "campus_speed_kmh": 8,
+      "max_range_km": 140,
+      "charge_hours": 3.5,
+      "battery_pct": 100,
+      "trips_per_day_range": [
+        7,
+        10
+      ],
+      "daily_max_orders": 110,
+      "service_areas": [
+        "A",
+        "B",
+        "C"
+      ],
+      "service_hubs": [
+        "ST",
+        "GATE_N",
+        "EAST_GATE",
+        "FAN_2",
+        "XDZ_4"
+      ],
+      "preferred_categories": [
+        "校园",
+        "快递驿站",
+        "住宅"
+      ],
+      "note": "主跑校园与繁荣片区，到工大正门/东门/繁荣街接驳点后由人工上门",
+      "routing_mode": "unmanned_campus_vehicle"
+    },
+    {
+      "vehicle_id": "V02",
+      "name": "无人配送车-02",
+      "type": "校园末端无人配送车",
+      "model": "36 格口校园无人车（模拟）",
+      "status": "idle",
+      "online": true,
+      "home_node": "ST",
+      "start_x": 615,
+      "start_y": 725,
+      "operating_hours": {
+        "start": "10:00",
+        "end": "19:00"
+      },
+      "capacity_orders": 36,
+      "payload_kg": 500,
+      "compartments": 36,
+      "speed_m_per_min": 133,
+      "design_speed_kmh": 50,
+      "campus_speed_kmh": 8,
+      "max_range_km": 140,
+      "charge_hours": 3.5,
+      "battery_pct": 100,
+      "trips_per_day_range": [
+        7,
+        10
+      ],
+      "daily_max_orders": 110,
+      "service_areas": [
+        "C",
+        "D"
+      ],
+      "service_hubs": [
+        "ST",
+        "XDZ_4",
+        "XDZ_6",
+        "JIAO_1",
+        "HX_X1",
+        "HX_X2"
+      ],
+      "preferred_categories": [
+        "写字楼",
+        "交通枢纽",
+        "住宅"
+      ],
+      "note": "主跑西大直街与和兴片区，到写字楼/地铁口接驳点后由人工上门",
+      "routing_mode": "unmanned_campus_vehicle"
+    },
+    {
+      "vehicle_id": "V03",
+      "name": "接驳无人车-03",
+      "type": "网点接驳无人配送车",
+      "model": "3m³ 网点—驿站接驳无人车（模拟）",
+      "status": "maintenance",
+      "online": false,
+      "home_node": "ST",
+      "start_x": 615,
+      "start_y": 725,
+      "operating_hours": {
+        "start": "09:00",
+        "end": "19:00"
+      },
+      "capacity_orders": 300,
+      "payload_kg": 500,
+      "compartments": 12,
+      "speed_m_per_min": 200,
+      "design_speed_kmh": 60,
+      "campus_speed_kmh": 12,
+      "max_range_km": 100,
+      "charge_hours": 3.0,
+      "battery_pct": 65,
+      "trips_per_day_range": [
+        4,
+        6
+      ],
+      "daily_max_orders": 800,
+      "service_areas": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "service_hubs": [
+        "ST",
+        "GATE_N",
+        "FAN_2",
+        "JIAO_1",
+        "XF_M"
+      ],
+      "preferred_categories": [
+        "快递驿站"
+      ],
+      "note": "备用/接驳车辆，当前维护中（online=false）；用于网点到驿站的大批量接驳",
+      "routing_mode": "unmanned_shuttle"
+    }
+  ]
+}

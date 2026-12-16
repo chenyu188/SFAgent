@@ -1,0 +1,124 @@
+{
+  "config_version": "1.0",
+  "station_id": "HRB-HIT-01",
+  "note": "路径搜索配置：agent 必须沿地图道路网络（nodes + edges）前进，禁止点位之间直线跳跃。",
+  "graph": {
+    "source": "../data/map/hit_station_map.json",
+    "nodes": "nodes",
+    "edges": "edges",
+    "connectors": "connector_edges",
+    "delivery_points": "delivery_points",
+    "undirected": true,
+    "weight_field": "length_m",
+    "weight_unit": "米",
+    "speed_unit": "米/分钟",
+    "cost_formula": "edge_cost_minutes = edge.length_m / mode.speed_m_per_min；总耗时 = Σedge_cost + Σ点位服务时间（默认 4 分钟/单）",
+    "algorithm": "Dijkstra（边权非负；如需考虑停靠次数可用 代价 = 距离/速度 + 每边固定停靠惩罚）"
+  },
+  "modes": {
+    "human_walk": {
+      "label": "人工步行",
+      "for_entity": "收派员 vehicle_type = 步行",
+      "allowed_edge_access": [
+        "human"
+      ],
+      "allowed_road_classes": [
+        "主干道",
+        "次干道",
+        "校园道路",
+        "步行小径"
+      ],
+      "speed_m_per_min": 80,
+      "can_use_footpath": true,
+      "can_use_connector": true,
+      "connector_access": "human"
+    },
+    "human_ebike": {
+      "label": "人工电动车",
+      "for_entity": "收派员 vehicle_type = 电动二轮车",
+      "allowed_edge_access": [
+        "human"
+      ],
+      "allowed_road_classes": [
+        "主干道",
+        "次干道",
+        "校园道路"
+      ],
+      "speed_m_per_min": 150,
+      "can_use_footpath": false,
+      "can_use_connector": true,
+      "connector_access": "human",
+      "note": "电动车不进入步行小径 R14/R15；末端接驳点到点位按步行短距离处理"
+    },
+    "unmanned_campus_vehicle": {
+      "label": "校园末端无人车",
+      "for_entity": "无人车 type = 校园末端无人配送车",
+      "allowed_edge_access": [
+        "vehicle"
+      ],
+      "allowed_road_classes": [
+        "主干道",
+        "次干道",
+        "校园道路"
+      ],
+      "speed_m_per_min": 133,
+      "can_use_footpath": false,
+      "can_use_connector": false,
+      "note": "只走 access 含 vehicle 的道路；不能进入步行小径 R14/R15；行驶到点位接入节点/接驳点 service_hubs 后停止，末端由人工完成"
+    },
+    "unmanned_shuttle": {
+      "label": "网点接驳无人车",
+      "for_entity": "无人车 type = 网点接驳无人配送车",
+      "allowed_edge_access": [
+        "vehicle"
+      ],
+      "allowed_road_classes": [
+        "主干道",
+        "次干道",
+        "校园道路"
+      ],
+      "speed_m_per_min": 200,
+      "can_use_footpath": false,
+      "can_use_connector": false,
+      "note": "用于网点到驿站的大批量接驳；只走 access 含 vehicle 的道路，停靠 service_hubs"
+    }
+  },
+  "access_rules": {
+    "road_edge_filter": "edge.access 包含 mode.allowed_edge_access 任一项，且 edge.road_class 属于 mode.allowed_road_classes",
+    "connector_filter": "connector_edge.access 包含 mode.connector_access（仅人工模式可用；无人车不走 connector）",
+    "start_end": "起点 = 收派员/无人车的 home_node 或上一个任务点位接入节点；终点 = 订单点位 access_node；点位与节点之间的 offset 用 connector_edges 的 length_m 计算",
+    "no_shortcut": "禁止使用欧氏直线距离代替路网距离；任意两点的路由必须经过图上相邻节点序列",
+    "footpaths": [
+      "R14 校园步行道",
+      "R15 校园南支路"
+    ],
+    "vehicle_forbidden_footpaths": true
+  },
+  "output_path_format": {
+    "describe": "建议路径结果返回 node 序列 + edge 序列 + connector 序列",
+    "example": {
+      "from_node": "ST",
+      "to_point": "P07",
+      "to_access_node": "SOUTH",
+      "node_sequence": [
+        "ST",
+        "XDZ_3",
+        "GATE_N",
+        "MAIN",
+        "SOUTH"
+      ],
+      "edge_ids": [
+        "E028",
+        "E036",
+        "E037",
+        "E038"
+      ],
+      "road_distance_m": 389,
+      "connector_distance_m": 21.2,
+      "total_distance_m": 410.2,
+      "eta_minutes_walk": 9.13,
+      "eta_minutes_ebike": 6.73,
+      "note": "示例：从网点到工大南门实验楼，沿 校园主路 行走，不走直线"
+    }
+  }
+}

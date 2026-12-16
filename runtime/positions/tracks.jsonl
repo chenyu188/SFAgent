@@ -1,0 +1,12 @@
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "C01", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "C02", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "C03", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "C04", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "C05", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "C06", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "C07", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "C08", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "C09", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "C10", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "V01", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}
+{"ts": 1797293400, "ts_str": "2026-12-15 08:10:00", "resource_id": "V02", "x": 615.0, "y": 725.0, "node_id": "ST", "on_edge": null, "phase": "at_station", "status": "waiting", "source": "simulated"}

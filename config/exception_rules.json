@@ -1,0 +1,54 @@
+{
+  "config_version": "1.0",
+  "description": "到件异常（五类）回退与新单生成规则：异常在送达时才知道，需回退原任务、生成带 delivery_history 标记的新订单并回送 Agent 1 重新判定。",
+  "exception_types": ["改址", "拒收", "退货", "无人接", "无法进入"],
+  "handling": {
+    "无人接": {
+      "outcome": "second_delivery",
+      "redeliver": true,
+      "reschedule_minutes": 30,
+      "period_minutes": 120,
+      "dispatch_type": "改约二次派送",
+      "note": "无人接：改约 30 分钟后二次派送（2 小时内送达）"
+    },
+    "无法进入": {
+      "outcome": "second_delivery",
+      "redeliver": true,
+      "reschedule_minutes": 30,
+      "period_minutes": 120,
+      "dispatch_type": "改约二次派送",
+      "note": "无法进入送达地点：改约 30 分钟后二次派送（可转驿站/再次上门）"
+    },
+    "改址": {
+      "outcome": "address_changed",
+      "redeliver": true,
+      "reschedule_minutes": 5,
+      "period_minutes": 120,
+      "dispatch_type": "改址重派",
+      "note": "客户改址：校验新地址可行性后按新点位重新派送（未指定新点位时取同片区最近的其他点位模拟）"
+    },
+    "拒收": {
+      "outcome": "return_flow",
+      "redeliver": false,
+      "reschedule_minutes": 0,
+      "period_minutes": 0,
+      "dispatch_type": "逆向退回",
+      "note": "客户拒收：触发逆向退回流程，不再自动派送"
+    },
+    "退货": {
+      "outcome": "return_flow",
+      "redeliver": false,
+      "reschedule_minutes": 0,
+      "period_minutes": 0,
+      "dispatch_type": "逆向退回",
+      "note": "客户退货：触发逆向退回流程，不再自动派送"
+    }
+  },
+  "high_value_manual_takeover": true,
+  "history_controversy_exception_types": ["拒收", "退货"],
+  "notes": [
+    "新订单沿用原单物品/价格/物品特征/客户备注，delivery_history 追加本次异常记录（attempt/time/resource_id/point_id/exception_type/outcome/note）",
+    "新订单回送 Agent 1（带 incident_type）重新判定：历史 1 次异常→G12 落 L2 人工确认；历史≥2 次或拒绝/退货争议→G05 落 L3；高价值件+异常→G06 落 L3 人工接管",
+    "L1/L2 的新单由 Agent 2 recommend_for_order 生成路径推荐，状态 awaiting_redispatch（L2 需人工确认）；L3 不进入 Agent 2"
+  ]
+}

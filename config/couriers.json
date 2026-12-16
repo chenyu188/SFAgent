@@ -1,0 +1,334 @@
+{
+  "config_version": "1.1",
+  "station_id": "HRB-HIT-01",
+  "note": "网点固定派送员配置（模拟）；姓名均为虚构，参数参考顺丰收派员公开岗位与一线报道。home_node 指向 data/map/hit_station_map.json 的 node_id，路径搜索从此节点出发。",
+  "parameter_basis": {
+    "shift": "公开岗位写 08:00–20:00 / 8:30–19:00，一线实录约 07:00 到站、20:30 前后收尾；本网点取 08:00–20:00",
+    "daily_max_orders": "顺丰官方岗位日均约 100 单，一线实际 120–150 单，大学/写字楼等优质片区可达 150–200 单；校园/写字楼片区取 150，住宅片区取 120，机动取 140",
+    "vehicle_type": "城区收派员普遍使用公司/自备电动二轮车，部分大件为电动三轮；校园内部分区域步行",
+    "speed_m_per_min": "电动车按含停靠等待的平均行驶速度 150 米/分钟（约 9 km/h，团队假设）；步行 80 米/分钟",
+    "capacity_orders": "单趟装载量：电动二轮车约 40 件（团队假设）；步行约 15 件",
+    "work_days": "月休 3–4 天，按轮休处理：C01–C05 周日休、C06–C10 周一休"
+  },
+  "couriers": [
+    {
+      "courier_id": "C01",
+      "name": "陈志远",
+      "type": "人工",
+      "vehicle_type": "电动二轮车",
+      "service_areas": [
+        "A"
+      ],
+      "home_node": "GATE_N",
+      "start_x": 620,
+      "start_y": 640,
+      "shift_start": "08:00",
+      "shift_end": "20:00",
+      "work_days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "online": true,
+      "capacity_orders": 40,
+      "daily_max_orders": 150,
+      "speed_m_per_min": 150,
+      "preferred_categories": [
+        "校园"
+      ],
+      "note": "驻工大正门，主派校园核心楼宇",
+      "routing_mode": "human_ebike"
+    },
+    {
+      "courier_id": "C02",
+      "name": "林晓峰",
+      "type": "人工",
+      "vehicle_type": "电动二轮车",
+      "service_areas": [
+        "A"
+      ],
+      "home_node": "EAST_GATE",
+      "start_x": 930,
+      "start_y": 565,
+      "shift_start": "08:00",
+      "shift_end": "20:00",
+      "work_days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "online": true,
+      "capacity_orders": 40,
+      "daily_max_orders": 150,
+      "speed_m_per_min": 150,
+      "preferred_categories": [
+        "校园",
+        "快递驿站"
+      ],
+      "note": "驻工大东门，主派东区公寓与东门驿站",
+      "routing_mode": "human_ebike"
+    },
+    {
+      "courier_id": "C03",
+      "name": "周立明",
+      "type": "人工",
+      "vehicle_type": "电动二轮车",
+      "service_areas": [
+        "B"
+      ],
+      "home_node": "FAN_2",
+      "start_x": 600,
+      "start_y": 820,
+      "shift_start": "08:00",
+      "shift_end": "20:00",
+      "work_days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "online": true,
+      "capacity_orders": 40,
+      "daily_max_orders": 130,
+      "speed_m_per_min": 150,
+      "preferred_categories": [
+        "住宅"
+      ],
+      "note": "驻繁荣街×复华街，主派繁荣小区、复华小区",
+      "routing_mode": "human_ebike"
+    },
+    {
+      "courier_id": "C04",
+      "name": "黄海燕",
+      "type": "人工",
+      "vehicle_type": "步行",
+      "service_areas": [
+        "B"
+      ],
+      "home_node": "FAN_1",
+      "start_x": 330,
+      "start_y": 800,
+      "shift_start": "08:00",
+      "shift_end": "20:00",
+      "work_days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "online": true,
+      "capacity_orders": 15,
+      "daily_max_orders": 110,
+      "speed_m_per_min": 80,
+      "preferred_categories": [
+        "住宅"
+      ],
+      "note": "驻繁荣街×曲线街，主派曲线街、繁荣北区（老小区步行为主）",
+      "routing_mode": "human_walk"
+    },
+    {
+      "courier_id": "C05",
+      "name": "刘建平",
+      "type": "人工",
+      "vehicle_type": "电动二轮车",
+      "service_areas": [
+        "C"
+      ],
+      "home_node": "XDZ_4",
+      "start_x": 800,
+      "start_y": 710,
+      "shift_start": "08:00",
+      "shift_end": "20:00",
+      "work_days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "online": true,
+      "capacity_orders": 40,
+      "daily_max_orders": 150,
+      "speed_m_per_min": 150,
+      "preferred_categories": [
+        "写字楼"
+      ],
+      "note": "驻西大直街×公司街，主派西大直街写字楼",
+      "routing_mode": "human_ebike"
+    },
+    {
+      "courier_id": "C06",
+      "name": "宋晓彤",
+      "type": "人工",
+      "vehicle_type": "电动二轮车",
+      "service_areas": [
+        "C"
+      ],
+      "home_node": "JIAO_0",
+      "start_x": 1110,
+      "start_y": 850,
+      "shift_start": "08:00",
+      "shift_end": "20:00",
+      "work_days": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "online": true,
+      "capacity_orders": 40,
+      "daily_max_orders": 150,
+      "speed_m_per_min": 150,
+      "preferred_categories": [
+        "写字楼",
+        "住宅"
+      ],
+      "note": "驻教化街北段，主派教化电子城与教化街公寓（周一休）",
+      "routing_mode": "human_ebike"
+    },
+    {
+      "courier_id": "C07",
+      "name": "吴文杰",
+      "type": "人工",
+      "vehicle_type": "电动二轮车",
+      "service_areas": [
+        "D"
+      ],
+      "home_node": "HX_X1",
+      "start_x": 210,
+      "start_y": 610,
+      "shift_start": "08:00",
+      "shift_end": "20:00",
+      "work_days": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "online": true,
+      "capacity_orders": 40,
+      "daily_max_orders": 130,
+      "speed_m_per_min": 150,
+      "preferred_categories": [
+        "交通枢纽",
+        "住宅"
+      ],
+      "note": "驻西大直街×和兴路，主派地铁口与和兴北段（周一休）",
+      "routing_mode": "human_ebike"
+    },
+    {
+      "courier_id": "C08",
+      "name": "张俊",
+      "type": "人工",
+      "vehicle_type": "步行",
+      "service_areas": [
+        "D"
+      ],
+      "home_node": "HX_X2",
+      "start_x": 290,
+      "start_y": 420,
+      "shift_start": "08:00",
+      "shift_end": "20:00",
+      "work_days": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "online": true,
+      "capacity_orders": 15,
+      "daily_max_orders": 120,
+      "speed_m_per_min": 80,
+      "preferred_categories": [
+        "住宅"
+      ],
+      "note": "驻和兴路×学府路，主派和兴花园、林兴社区（周一休）",
+      "routing_mode": "human_walk"
+    },
+    {
+      "courier_id": "C09",
+      "name": "杨雪",
+      "type": "人工",
+      "vehicle_type": "电动二轮车",
+      "service_areas": [
+        "A",
+        "B",
+        "C"
+      ],
+      "home_node": "ST",
+      "start_x": 615,
+      "start_y": 725,
+      "shift_start": "08:00",
+      "shift_end": "20:00",
+      "work_days": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "online": true,
+      "capacity_orders": 40,
+      "daily_max_orders": 140,
+      "speed_m_per_min": 150,
+      "preferred_categories": [
+        "快递驿站",
+        "住宅"
+      ],
+      "note": "机动支援：校园/繁荣/西大直街（周一休）",
+      "routing_mode": "human_ebike"
+    },
+    {
+      "courier_id": "C10",
+      "name": "朱文龙",
+      "type": "人工",
+      "vehicle_type": "电动二轮车",
+      "service_areas": [
+        "B",
+        "C",
+        "D"
+      ],
+      "home_node": "ST",
+      "start_x": 615,
+      "start_y": 725,
+      "shift_start": "08:00",
+      "shift_end": "20:00",
+      "work_days": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "online": true,
+      "capacity_orders": 40,
+      "daily_max_orders": 140,
+      "speed_m_per_min": 150,
+      "preferred_categories": [
+        "快递驿站",
+        "写字楼"
+      ],
+      "note": "机动支援：繁荣/西大直街/和兴（周一休）",
+      "routing_mode": "human_ebike"
+    }
+  ]
+}
