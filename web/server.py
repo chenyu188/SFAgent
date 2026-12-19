@@ -105,7 +105,8 @@ def _counters(q, ts):
     orders = q.get("orders") or {}
     cancelled = {did for did, o in orders.items()
                  if o.get("status") in ("exception", "rolled_back", "return_to_sender",
-                                        "manual_takeover", "awaiting_redispatch", "pending_exception_queue")}
+                                        "manual_takeover", "awaiting_redispatch", "pending_exception_queue",
+                                        "approved_redispatch", "manual_intervened")}
     unassigned = sum(1 for o in orders.values() if o.get("status") == "unassigned")
     delivered = in_delivery = queued = late = delivered_minutes = 0
     for r in (q.get("resources") or {}).values():
@@ -139,6 +140,8 @@ def _counters(q, ts):
         "awaiting_redispatch": st_counts.get("awaiting_redispatch", 0),
         "manual_takeover": st_counts.get("manual_takeover", 0),
         "return_to_sender": st_counts.get("return_to_sender", 0),
+        "approved_redispatch": st_counts.get("approved_redispatch", 0),
+        "manual_intervened": st_counts.get("manual_intervened", 0),
         "unassigned": unassigned,
         "late": late, "late_minutes": round(delivered_minutes, 1),
         "alerts": len(q.get("alerts") or []),
@@ -340,7 +343,7 @@ def process_pending(limit=1, ts=None):
 
 def overview():
     q = load_queue()
-    samples = ["SF2600001", "SF2600250", "SF2600632"]
+    samples, sample_levels = dynamic_samples(q)
     return {
         "station": {"name": STORE.station.get("name"), "station_id": STORE.station.get("station_id"),
                     "address": STORE.station.get("address"), "timezone": STORE.station.get("timezone"),
@@ -349,6 +352,7 @@ def overview():
                  "now": q.get("now")} if q else None,
         "log": log_info(),
         "samples": samples,
+        "sample_levels": sample_levels,
         "agents": {
             "agent1": "接管判定 L1/L2/L3", "agent2": "多件装载 + 路网路径规划",
             "agent3": "独立审核 A01–A07 + 退回修订 + 下发队列",
@@ -356,6 +360,66 @@ def overview():
         },
         "paths": {"queues_dir": "runtime/queues", "positions_dir": "runtime/positions"},
     }
+
+
+_SAMPLE_CACHE = {"key": None, "samples": [], "levels": {}}
+
+
+def dynamic_samples(q=None):
+    """按当前数据/业务日期动态取有效样例，优先覆盖 L1/L2/L3 不同授权等级。"""
+    orders = STORE.orders()
+    if not orders:
+        return [], {}
+    flow = fe.load_flow() if hasattr(fe, "load_flow") else None
+    date = (q or {}).get("date") or (flow or {}).get("date")
+    if not date:
+        dates = [o.get("arrival_date") for o in orders if o.get("arrival_date")]
+        date = max(dates) if dates else None
+    key = (date, len(orders), id(orders))
+    if _SAMPLE_CACHE["key"] == key:
+        return list(_SAMPLE_CACHE["samples"]), dict(_SAMPLE_CACHE["levels"])
+    pool = [o for o in orders if not date or o.get("arrival_date") == date] or orders
+    by_did = {o.get("dispatch_id"): o for o in pool}
+    by_level = {}
+    levels = {}
+
+    def register(did, level):
+        if not did or did not in by_did or did in levels:
+            return
+        levels[did] = level
+        by_level.setdefault(level, []).append(did)
+
+    # 1) flow_queue 已经判定过的任务优先复用等级信息
+    for t in (flow or {}).get("tasks", []):
+        if t.get("level"):
+            register(t.get("dispatch_id"), t["level"])
+
+    # 2) 未覆盖的等级按均匀抽样实时判定（最多 36 个）
+    if len(by_level) < 3:
+        step = max(1, len(pool) // 36)
+        for o in pool[::step][:36]:
+            did = o.get("dispatch_id")
+            if did in levels:
+                continue
+            try:
+                register(did, jj.judge_order(STORE, o)["level"])
+            except Exception:
+                continue
+
+    result = []
+    for lvl in ("L1", "L2", "L3"):
+        if by_level.get(lvl):
+            result.append(by_level[lvl][0])
+    for o in pool:
+        did = o.get("dispatch_id")
+        if did and did not in result:
+            result.append(did)
+        if len(result) >= 3:
+            break
+    result = result[:3]
+    _SAMPLE_CACHE.update({"key": key, "samples": list(result),
+                          "levels": {d: levels[d] for d in result if d in levels}})
+    return result, {d: levels[d] for d in result if d in levels}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -431,8 +495,12 @@ class Handler(BaseHTTPRequestHandler):
                                             "token": "demo-session-token"})
                 return self._send(401, {"ok": False, "error": "账号或密码错误（演示账号 dispatcher / sf123456）"})
             if u.path == "/api/flow/advance":
+                ts = body.get("ts")
+                if ts is None and body.get("at"):
+                    fq = fe.load_flow() or {}
+                    ts = _ts_on(fq.get("date") or "2026-12-15", body["at"])
                 try:
-                    out = fe.advance(STORE)
+                    out = fe.advance(STORE, ts=ts)
                 except ValueError as e:
                     return self._send(400, {"error": str(e)})
                 payload = fe.flow_payload()
@@ -441,8 +509,12 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/flow/approve_l1":
                 ids = body.get("task_ids") or []
                 note = str(body.get("note", "") or "")
+                ts = body.get("ts")
+                if ts is None and body.get("at"):
+                    fq = fe.load_flow() or {}
+                    ts = _ts_on(fq.get("date") or "2026-12-15", body["at"])
                 try:
-                    out = fe.approve_l1(STORE, ids, note=note)
+                    out = fe.approve_l1(STORE, ids, note=note, now_ts=ts)
                 except ValueError as e:
                     return self._send(400, {"error": str(e)})
                 payload = fe.flow_payload()
@@ -454,8 +526,12 @@ class Handler(BaseHTTPRequestHandler):
                 res = body.get("resource_id")
                 if not tid:
                     return self._send(400, {"error": "缺少 task_id"})
+                ts = body.get("ts")
+                if ts is None and body.get("at"):
+                    fq = fe.load_flow() or {}
+                    ts = _ts_on(fq.get("date") or "2026-12-15", body["at"])
                 try:
-                    out = fe.approve_l2(STORE, tid, resource_id=res, note=note)
+                    out = fe.approve_l2(STORE, tid, resource_id=res, note=note, now_ts=ts)
                 except ValueError as e:
                     return self._send(400, {"error": str(e)})
                 payload = fe.flow_payload()
@@ -468,8 +544,12 @@ class Handler(BaseHTTPRequestHandler):
                 res = body.get("resource_id")
                 if not tid or not mode:
                     return self._send(400, {"error": "缺少 task_id 或 mode"})
+                ts = body.get("ts")
+                if ts is None and body.get("at"):
+                    fq = fe.load_flow() or {}
+                    ts = _ts_on(fq.get("date") or "2026-12-15", body["at"])
                 try:
-                    out = fe.manual_resolve(STORE, tid, mode, resource_id=res, note=note)
+                    out = fe.manual_resolve(STORE, tid, mode, resource_id=res, note=note, now_ts=ts)
                 except ValueError as e:
                     return self._send(400, {"error": str(e)})
                 payload = fe.flow_payload()

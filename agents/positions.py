@@ -12,6 +12,7 @@ runtime/positions/position_log.jsonl（每 5 秒位置日志）与 runtime/posit
 """
 import bisect
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -30,6 +31,34 @@ TZ_SH = timezone(timedelta(hours=8))
 STATION_NODE = "ST"
 GPS_FRESH_SECONDS = 180      # 外部上报超过 3 分钟视为过期，回退到队列推演
 WALK_SPEED_M_PER_MIN = 80.0
+_LAST_WRITE = {"failed": False, "at": None, "message": None}
+
+
+def _ensure_runtime_dirs():
+    POSITIONS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _write_json_atomic(path, data, indent=1):
+    """同目录临时文件写入后原子替换；失败时保留旧快照并记录失败时刻。"""
+    path = Path(path)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=indent)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+        _LAST_WRITE.update({"failed": False, "at": None, "message": None})
+        return True
+    except OSError as exc:
+        _LAST_WRITE.update({"failed": True, "at": fmt_ts(datetime.now(TZ_SH).timestamp()),
+                            "message": f"{type(exc).__name__}: {exc}"})
+        return False
+
+
+def last_write_status():
+    return dict(_LAST_WRITE)
 
 
 def fmt_ts(ts):
@@ -274,10 +303,14 @@ def _queue_cached():
 
 
 def _append_tracks(ts, rows):
-    RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
-    with open(TRACK_PATH, "a", encoding="utf-8") as f:
-        for row in rows:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    try:
+        _ensure_runtime_dirs()
+        with open(TRACK_PATH, "a", encoding="utf-8") as f:
+            for row in rows:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError as exc:
+        _LAST_WRITE.update({"failed": True, "at": fmt_ts(datetime.now(TZ_SH).timestamp()),
+                            "message": f"{type(exc).__name__}: {exc}"})
 
 
 def update_live_positions(store, q, ts, write=True, tracks=True):
@@ -306,11 +339,17 @@ def update_live_positions(store, q, ts, write=True, tracks=True):
                            "status": r.get("status"), "source": "simulated"})
     data = {"updated_at": ts, "updated_at_str": fmt_ts(ts), "positions": positions}
     if write:
-        RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
-        with open(LIVE_PATH, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=1)
-        _CACHE["live_mtime"] = _mtime(LIVE_PATH)
-        _CACHE["live"] = data
+        _ensure_runtime_dirs()
+        ok = _write_json_atomic(LIVE_PATH, data)
+        if ok:
+            _CACHE["live_mtime"] = _mtime(LIVE_PATH)
+            _CACHE["live"] = data
+        else:
+            data["write_failed"] = True
+            data["write_error_at"] = _LAST_WRITE["at"]
+            data["write_error"] = _LAST_WRITE["message"]
+            if _CACHE.get("live"):
+                _CACHE["live"].setdefault("last_write_error", _LAST_WRITE.copy())
         if tracks:
             _append_tracks(ts, track_rows)
     return data
@@ -367,15 +406,19 @@ def report_positions(store, reports, ts=None, write=True):
         live["updated_at"] = max(e["updated_at"] for e in out)
         live["updated_at_str"] = fmt_ts(live["updated_at"])
         if write:
-            RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
-            with open(LIVE_PATH, "w", encoding="utf-8") as f:
-                json.dump(live, f, ensure_ascii=False, indent=1)
-            _CACHE["live_mtime"] = _mtime(LIVE_PATH)
-            _CACHE["live"] = live
-            _append_tracks(live["updated_at"], [
-                {"ts": e["updated_at"], "ts_str": fmt_ts(e["updated_at"]), "resource_id": e["resource_id"],
-                 "x": e["x"], "y": e["y"], "node_id": e["node_id"], "on_edge": None, "phase": "reported",
-                 "status": e.get("status"), "source": "gps"} for e in out])
+            _ensure_runtime_dirs()
+            ok = _write_json_atomic(LIVE_PATH, live)
+            if ok:
+                _CACHE["live_mtime"] = _mtime(LIVE_PATH)
+                _CACHE["live"] = live
+                _append_tracks(live["updated_at"], [
+                    {"ts": e["updated_at"], "ts_str": fmt_ts(e["updated_at"]), "resource_id": e["resource_id"],
+                     "x": e["x"], "y": e["y"], "node_id": e["node_id"], "on_edge": None, "phase": "reported",
+                     "status": e.get("status"), "source": "gps"} for e in out])
+            else:
+                live["write_failed"] = True
+                live["write_error_at"] = _LAST_WRITE["at"]
+                live["write_error"] = _LAST_WRITE["message"]
     return out
 
 
@@ -428,21 +471,39 @@ def current_trip_state(resource_id, ts, queue=None):
     或 {"busy": False}。
     规则：车上还有货时必须先把当前趟全部送完并回到网点 ST，才能装新单出发（不能中途立即掉头回站）。
     """
+    base = {"busy": False, "busy_until": None, "current_trip": None,
+            "locked_intervals": [], "future_trips": [], "next_free_windows": [],
+            "state_known": False}
     q = queue if queue is not None else _queue_cached()
     if not isinstance(q, dict):
-        return {"busy": False}
+        return base
     r = (q.get("resources") or {}).get(resource_id)
     if not r:
-        return {"busy": False}
+        return base
     delay_sec = int(r.get("delay_minutes", 0)) * 60
     ts = int(ts)
+    base["state_known"] = True
+    intervals = []
     for tr in sorted(r.get("trips") or [], key=lambda t: int(t["depart_at"])):
         d = int(tr["depart_at"]) + delay_sec
         ret = int(tr["return_at"]) + delay_sec
+        intervals.append({"start": d, "end": ret, "trip_no": tr.get("trip_no")})
+        if d > ts:
+            base["future_trips"].append({"trip_no": tr.get("trip_no"), "depart_at": d, "return_at": ret})
         if d <= ts < ret:
-            return {"busy": True, "busy_until": ret, "trip_no": tr.get("trip_no"),
-                    "remaining_minutes": round((ret - ts) / 60.0, 2)}
-    return {"busy": False}
+            base.update({"busy": True, "busy_until": ret, "current_trip": tr.get("trip_no"),
+                         "trip_no": tr.get("trip_no"),
+                         "remaining_minutes": round((ret - ts) / 60.0, 2)})
+    base["locked_intervals"] = intervals
+    cursor = ts
+    for iv in intervals:
+        if iv["end"] <= cursor:
+            continue
+        if iv["start"] > cursor:
+            base["next_free_windows"].append({"start": cursor, "end": iv["start"]})
+        cursor = max(cursor, iv["end"])
+    base["next_free_windows"].append({"start": cursor, "end": None})
+    return base
 
 
 def start_candidates(store, resource_id, ts, mode, queue=None, live=None):

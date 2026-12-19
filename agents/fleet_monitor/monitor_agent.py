@@ -42,6 +42,11 @@ QUEUE_PATH = qs.INDEX_PATH           # runtime/queues/_index.json
 
 LATE_RISK_MINUTES = 15
 EXCEPTION_TYPES = ["改址", "拒收", "退货", "无人接", "无法进入"]
+NON_DELIVERY_STATUSES = {
+    "exception", "unassigned", "rolled_back", "return_to_sender", "manual_takeover",
+    "awaiting_redispatch", "pending_exception_queue", "approved_redispatch",
+    "manual_intervened",
+}
 
 
 def ts_on(date_str, hm):
@@ -281,9 +286,10 @@ def _add_alert(q, key, atype, severity, message, resource_id=None, dispatch_id=N
 
 def _counters(q):
     c = {"total_orders": len(q["orders"]), "delivered": 0, "in_delivery": 0, "queued": 0,
-         "exception": 0, "rolled_back": 0, "pending_exception_queue": 0, "awaiting_redispatch": 0,
-         "manual_takeover": 0, "return_to_sender": 0, "unassigned": 0, "late": 0, "late_risk": 0,
-         "alerts": len(q["alerts"])}
+        "exception": 0, "rolled_back": 0, "pending_exception_queue": 0, "awaiting_redispatch": 0,
+        "manual_takeover": 0, "return_to_sender": 0, "unassigned": 0, "late": 0, "late_risk": 0,
+        "approved_redispatch": 0, "manual_intervened": 0,
+        "alerts": len(q["alerts"])}
     now_ts = q.get("now")
     for o in q["orders"].values():
         st = o["status"]
@@ -411,8 +417,7 @@ def tick(now_ts, delays=None, events=None, queue=None, save=True):
 
     # 3b) 同步订单状态（exception / unassigned 不被覆盖）
     for did, oo in q["orders"].items():
-        if oo["status"] in ("exception", "unassigned", "rolled_back", "return_to_sender",
-                            "manual_takeover", "awaiting_redispatch", "pending_exception_queue"):
+        if oo["status"] in NON_DELIVERY_STATUSES:
             continue
         oo["status"] = "queued"
         oo["delivered_at"] = None
@@ -436,7 +441,8 @@ def tick(now_ts, delays=None, events=None, queue=None, save=True):
     # 4) 告警检测：超时预警 / 已超时
     warn_sec = LATE_RISK_MINUTES * 60
     for did, o in q["orders"].items():
-        if o["status"] in ("delivered", "exception", "unassigned"):
+        if o["status"] == "delivered" or o["status"] in NON_DELIVERY_STATUSES:
+            o["late_risk"] = False
             continue
         if o.get("deadline") is None or o.get("resource_id") is None:
             continue
@@ -669,7 +675,8 @@ def main():
             q0 = load_queue()
             ts = ts_on(q0["date"], a.at)
         else:
-            ts = int(time.time())
+            q0 = load_queue()
+            ts = int(q0.get("now") or time.time())
         updated = pos_mod.report_positions(store, reports, ts=ts, write=True)
         print(json.dumps({"reported": len(updated), "live_positions": "runtime/positions/live.json",
                           "entries": updated}, ensure_ascii=False, indent=2))
@@ -682,7 +689,7 @@ def main():
         elif a.at:
             ts = ts_on(q0["date"], a.at)
         else:
-            ts = int(time.time())
+            ts = int(q0.get("now") or time.time())
         try:
             rec = exc_mod.enqueue_exception(_get_store(), q0, a.dispatch_id, a.type, ts, new_point_id=a.new_point)
         except Exception as e:
@@ -757,7 +764,7 @@ def main():
     q = load_queue()
 
     if a.cmd == "tick":
-        ts = ts_on(q["date"], a.at) if a.at else int(time.time())
+        ts = ts_on(q["date"], a.at) if a.at else int(q.get("now") or time.time())
         delays = dict(_parse_delay(x) for x in a.delay)
         events = [_parse_event(x) for x in a.event]
         tick(ts, delays=delays, events=events, queue=q, save=True)

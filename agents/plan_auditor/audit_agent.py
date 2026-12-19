@@ -70,7 +70,15 @@ def audit_plan(store, orders, plan, cfg=None):
             item["fix"] = fix
         issues.append(item)
 
-    order_by_id = {o["dispatch_id"]: o for o in orders}
+    order_by_id = {}
+    for o in orders:
+        normalized = dict(o)
+        for field in ("eligible_at", "deadline", "arrived_at"):
+            if field in normalized:
+                parsed = jj.parse_timestamp(normalized.get(field))
+                if parsed is not None:
+                    normalized[field] = parsed
+        order_by_id[normalized.get("dispatch_id")] = normalized
     date_str = plan.get("date") or "2026-12-15"
     plan_start = int(plan.get("plan_start") or 0)
     try:
@@ -131,10 +139,16 @@ def audit_plan(store, orders, plan, cfg=None):
                 fix={"exclude_resources": [rid]})
             continue
         mode = avail["mode"]
-        if r.get("routing_mode") != mode:
-            add("A02", f"运力 {rid} 通行模式 {r.get('routing_mode')} 与配置 {mode} 不一致", resource_id=rid,
+        reported_mode = r.get("routing_mode")
+        mode_valid = True
+        if reported_mode != mode:
+            add("A02", f"运力 {rid} 通行模式 {reported_mode} 与配置 {mode} 不一致", resource_id=rid,
                 fix={"exclude_resources": [rid]})
-            mode = r.get("routing_mode") or mode
+            mode_valid = False
+        if mode not in store._adj:
+            add("A02", f"运力 {rid} 配置的通行模式 {mode} 不存在于 routing.json", resource_id=rid,
+                fix={"exclude_resources": [rid]})
+            mode_valid = False
         home = avail["home"]
         cap = avail["capacity"]
         dmax = avail["daily_max"]
@@ -153,6 +167,9 @@ def audit_plan(store, orders, plan, cfg=None):
             add("A02", f"运力 {rid} 服务片区 {avail['zones']} 不包含订单片区 {bad_zones}", resource_id=rid,
                 fix={"exclude_resources": [rid]})
 
+        if not mode_valid:
+            # 未知/不匹配的通行模式无法复核路网；已记录 A02，跳过依赖该模式的计算
+            continue
         adj = _edge_adj(store, mode, cache)
         trips_rebuilt = []
         resource_leg_bad = False
@@ -404,10 +421,47 @@ def merge_revision(old, new):
     return merged
 
 
+def collect_escalated_orders(orders, plan, audit):
+    """把最终轮仍未通过的阻断性问题反查到原订单号。
+
+    优先使用 issue.dispatch_id；只有 resource_id/trip_no 时按最终方案反查
+    该趟涉及的订单。未排入订单也纳入。按原单号去重。
+    """
+    order_ids = {o.get("dispatch_id") for o in orders}
+    out = set()
+    if audit:
+        for issue in audit.get("issues", []):
+            if issue.get("severity") != "error":
+                continue
+            did = issue.get("dispatch_id")
+            if did in order_ids:
+                out.add(did)
+                continue
+            rid, tno = issue.get("resource_id"), issue.get("trip_no")
+            if not rid or not plan:
+                continue
+            for r in plan.get("resources", []):
+                if r.get("resource_id") != rid:
+                    continue
+                for tr in r.get("trips", []):
+                    if tno is not None and tr.get("trip_no") != tno:
+                        continue
+                    for st in tr.get("stops", []):
+                        for so in st.get("orders", []):
+                            if so.get("dispatch_id") in order_ids:
+                                out.add(so["dispatch_id"])
+    if plan:
+        for u in plan.get("unassigned", []):
+            if u.get("dispatch_id") in order_ids:
+                out.add(u["dispatch_id"])
+    return sorted(out)
+
+
 def dispatch_plan(plan, orders, now_ts=None):
     """PASS 后下发：写任务队列 + 追加下发日志。"""
     RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
-    dispatched_at = int(now_ts) if now_ts is not None else int(time.time())
+    real_now = int(time.time())
+    dispatched_at = int(now_ts) if now_ts is not None else int(plan.get("plan_start") or real_now)
     date_code = plan["date"].replace("-", "")
     batches = sorted({o.get("batch_id", "") for o in orders if o.get("batch_id")})
     tag = batches[0].split("-")[-1] if len(batches) == 1 else "BATCH"
@@ -429,6 +483,8 @@ def dispatch_plan(plan, orders, now_ts=None):
         "plan_id": plan_id,
         "dispatched_at": dispatched_at,
         "dispatched_at_str": ma.fmt_ts(dispatched_at),
+        "recorded_at": real_now,
+        "recorded_at_str": ma.fmt_ts(real_now),
         "date": plan["date"],
         "orders_total": len(orders),
         "assigned_orders": plan["summary"]["assigned_orders"],
@@ -508,13 +564,11 @@ def run_audit_workflow(store, orders, date_str=None, plan_start_ts=None, resourc
             break
         revision = new_rev
 
-    escalated = sorted(
-        {i["dispatch_id"] for i in audit["issues"] if i["rule"] in ("A01", "A07") and i.get("dispatch_id")}
-        | {u["dispatch_id"] for u in plan.get("unassigned", [])}
-    )
+    escalated = collect_escalated_orders(orders, plan, audit)
     dispatch_info = None
     if final_verdict == "PASS" and dispatch:
-        dispatch_info = dispatch_plan(plan, orders, now_ts=now_ts)
+        business_dispatch_at = int(now_ts) if now_ts is not None else int(plan.get("plan_start") or time.time())
+        dispatch_info = dispatch_plan(plan, orders, now_ts=business_dispatch_at)
     result = {
         "workflow": "audit_dispatch",
         "verdict": final_verdict,
@@ -578,6 +632,7 @@ def run_day_workflow(store, orders, date_str=None, waves=None, max_rounds=None, 
     q = None
     plan_id = None
     archived = None
+    last_dispatch_business = None
     wave_results = []
     active_resources = set()
 
@@ -680,8 +735,7 @@ def run_day_workflow(store, orders, date_str=None, waves=None, max_rounds=None, 
             "resources": [r["resource_id"] for r in plan["resources"] if r.get("trip_count", 0) > 0] if plan else [],
             "rounds": rounds,
             "escalated_orders": sorted(set(l3_ids) | (
-                {i["dispatch_id"] for i in audit["issues"] if i["rule"] in ("A01", "A07") and i.get("dispatch_id")}
-                | {u["dispatch_id"] for u in plan.get("unassigned", [])} if plan else set())),
+                set(collect_escalated_orders(plan_orders, plan, audit)) if plan else set())),
             "pending_confirmation_orders": pending_l2_ids,
             "dispatched": False,
         }
@@ -698,10 +752,12 @@ def run_day_workflow(store, orders, date_str=None, waves=None, max_rounds=None, 
                 plan_with_id = dict(plan)
                 plan_with_id["plan_id"] = plan_id
                 plan_with_id["dispatched_at"] = int(now_ts) if now_ts is not None else int(plan["plan_start"])
+                last_dispatch_business = plan_with_id["dispatched_at"]
                 q = ma.init_queue(plan_with_id, now_ts=int(now_ts) if now_ts is not None else int(plan["plan_start"]), write=False)
                 wres["plan_id"] = plan_id
             else:
                 ma.append_plan(q, plan, write=False)
+                last_dispatch_business = int(now_ts) if now_ts is not None else int(plan["plan_start"])
             wres["dispatched"] = True
             active_resources.update(r["resource_id"] for r in plan["resources"] if r.get("trip_count", 0) > 0)
 
@@ -719,12 +775,14 @@ def run_day_workflow(store, orders, date_str=None, waves=None, max_rounds=None, 
         q["updated_at"] = int(now_ts) if now_ts is not None else int(q.get("now") or 0)
         q["counters"] = ma._counters(q)
         ma.save_queue(q)
-        dispatched_at = int(now_ts) if now_ts is not None else int(time.time())
+        real_now = int(time.time())
+        dispatched_at = int(now_ts) if now_ts is not None else int(last_dispatch_business or real_now)
         assigned_total = sum(1 for o in q["orders"].values() if o["status"] != "unassigned")
         unassigned_total = sum(1 for o in q["orders"].values() if o["status"] == "unassigned")
         all_trips = sum(len(r.get("trips") or []) for r in q["resources"].values())
         rec = {
             "plan_id": plan_id, "dispatched_at": dispatched_at, "dispatched_at_str": ma.fmt_ts(dispatched_at),
+            "recorded_at": real_now, "recorded_at_str": ma.fmt_ts(real_now),
             "date": date_str, "mode": "day_multi_wave",
             "orders_total": len(orders), "assigned_orders": assigned_total, "unassigned_orders": unassigned_total,
             "trips": all_trips, "resources": sorted(active_resources),

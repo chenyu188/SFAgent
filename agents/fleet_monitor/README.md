@@ -1,5 +1,7 @@
 # 实时监控智能体（Agent 4）
 
+> **2026-12-19 修订**：`tick` 的迟到/迟到风险告警只跟踪仍有效待履约的订单；`rolled_back / return_to_sender / manual_takeover / awaiting_redispatch / pending_exception_queue / approved_redispatch / manual_intervened` 不再产生原配送告警（E02）。`runtime/positions` 自动初始化并原子写盘；写入失败保留最后可信版本并记录失败时刻（E05）。到件异常中的拒收、退货以及任何 L3/高价值异常先转人工接管，不再自动 `return_to_sender`（E11/B16）。默认业务时刻优先取队列 `now`，不再直接使用真实运行日（E16）。
+
 文件：`agents/fleet_monitor/monitor_agent.py`　状态文件：`runtime/queues/`
 
 职责：维护由 Agent 3 下发的配送员/无人车任务队列，按“当前时刻”推进每个运力的执行状态，检测超时预警、已超时、延误、订单异常并产生告警；异常/超时订单可回送 Agent 1 带 `incident_type` 重新判定或交人工。实时通过模拟时钟 `now_ts` 驱动（CLI 用 `--at HH:MM` 按队列日期换算）。
@@ -43,12 +45,12 @@ python agents/position_logger.py query --resource C05 --at "10:00"
 2. **生成新订单**：`dispatch_id` 形如 `SF2600198-R1`（`parent_dispatch_id` 指向原单），继承物品信息，`delivery_history` 追加 `{attempt,time,resource_id,point_id,exception_type,outcome,note}`；按类型处置：
    - 无人接 / 无法进入 → `second_delivery`：30 分钟后可派、2 小时窗口（`改约二次派送`）
    - 改址 → `address_changed`：新点位（`--new-point P05`，省略取同片区最近的其他点位），5 分钟后可派、2 小时窗口（`改址重派`）
-   - 拒收 / 退货 → `return_flow`：逆向退回，不再自动派送（`return_to_sender`）
+   - 拒收 / 退货 → `return_flow`：冻结自动处置，交人工确认后再建立逆向任务（不再自动 `return_to_sender`）
 3. **加入待处理任务队列尾部**：`runtime/pending_queue.json` → `pending[]`（FIFO，任务号 `EXQ-0001…`），新单在队列中状态 `pending_exception_queue`；此时**不调用 Agent 1**，只产生 `exception_enqueued` 告警
 4. **处理待处理队列（`pending --action process` / MCP `process_pending` / A2A `action=process_pending` / 前端「处理下一个/全部处理」）**：从队首取任务，回送 Agent 1 `judge_order(new_order, incident_type=异常类型)`：
    - 历史 1 次异常：若本次及历史异常均为常规二次派送类型（无人接/无法进入，`keywords.history_auto_retry_exception_types`）不再强制 L2（无其他风险时为 L1/G14）；改址等需 G12→L2；历史 ≥2 次或拒收/退货争议 → L3(G05)；高价值+异常 → L3(G06)
    - L1/L2 且非逆向 → Agent 2 `recommend_for_order` 生成新路径推荐（新单状态 `awaiting_redispatch`），随后人工决策：L1 可多选一键批准、L2 批准/人工介入、L3 人工介入（`decide_task` / `batch_approve_l1` / Web 弹窗）
-   - L3 → `manual_takeover`（不进入 Agent 2）；拒收/退货 → `return_to_sender`
+   - L3 / 高价值 / 拒收 / 退货 → `manual_takeover`（不进入 Agent 2）；普通二次派送才进入 L1/L2 重派路径
    - 处理结果写入 `pending_queue.json` 的 `processed[]` 与 `runtime/exception_orders.jsonl`，产生 `exception_processed` 告警
 
 用法：
@@ -65,7 +67,7 @@ python agents/fleet_monitor/monitor_agent.py pending --action process --limit al
 # 或 tick/simulate 事件（可选第三段新点位）：--event "10:30:SF2600091:改址:P05"
 ```
 
-实测：依次入队 `SF2600198` 无人接（`EXQ-0001`，队列第 1 位）、`SF2600091` 改址 P05（`EXQ-0002`，第 2 位）；处理 1 条后 `EXQ-0001` 得 Agent 1 L2(G08+G12) + Agent 2 推荐 V01，队尾仍有 1 条；再全部处理得 `EXQ-0002` L2(G12) + V01；高价值 `SF2600632` 无人接处理为 L3(G06) manual_takeover；拒收为逆向 `return_to_sender`。
+实测（旧口径）：依次入队 `SF2600198` 无人接（`EXQ-0001`，队列第 1 位）、`SF2600091` 改址 P05（`EXQ-0002`，第 2 位）；处理 1 条后 `EXQ-0001` 得 Agent 1 L2(G08+G12) + Agent 2 推荐 V01，队尾仍有 1 条；再全部处理得 `EXQ-0002` L2(G12) + V01；高价值 `SF2600632` 无人接处理为 L3(G06) manual_takeover；拒收/退货按 B16 转人工，不再自动逆向生效。
 
 ## 队列目录（`runtime/queues/`，每运力一个队列文件）
 

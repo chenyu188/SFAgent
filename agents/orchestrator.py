@@ -213,7 +213,7 @@ def report_exception(dispatch_id, exception_type, new_point_id=None, at=None, no
     elif at:
         ts = ma.ts_on(q["date"], at)
     else:
-        ts = int(time.time())
+        ts = int(q.get("now") or time.time())
     rec = exc_mod.enqueue_exception(store, q, dispatch_id, exception_type, ts, new_point_id=new_point_id)
     q["updated_at"] = ts
     q["now"] = max(int(q.get("now", 0) or 0), ts)
@@ -274,7 +274,7 @@ def run_monitor(action="status", at=None, now_ts=None, delays=None, events=None,
             ts = ma.ts_on(q["date"], at)
         else:
             import time
-            ts = int(time.time())
+            ts = int(q.get("now") or time.time())
         updated = ma.pos_mod.report_positions(ma._get_store(), reports, ts=ts, write=True)
         return {"reported": len(updated), "live_positions": "runtime/positions/live.json", "entries": updated}
     if action == "tick":
@@ -284,7 +284,7 @@ def run_monitor(action="status", at=None, now_ts=None, delays=None, events=None,
             ts = ma.ts_on(q["date"], at)
         else:
             import time
-            ts = int(time.time())
+            ts = int(q.get("now") or time.time())
         d = {}
         for k, v in (delays or {}).items():
             d[str(k)] = int(v)

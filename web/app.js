@@ -567,7 +567,7 @@ function renderFlow(d) {
 
   $("sidePendingCount").textContent = d.total - d.completed;
   $("sideProcessedCount").textContent = d.completed;
-  $("flowMeta").innerHTML = `共 <b>${d.total}</b> 条 · 已完成调度 <b>${d.completed}</b> · 待处理 <b>${d.waiting}</b> · 待自动处理 <b>${d.pending}</b>${d.blocking ? " · 当前：<b>" + esc(d.blocking.task_id) + "</b> " + esc(d.blocking.dispatch_id) + "（" + esc(d.blocking.status_label || d.blocking.status) + "）" : " · 全部已完成"}`;
+  $("flowMeta").innerHTML = `业务时刻 <b>${esc(d.business_now_str || "-")}</b> · 共 <b>${d.total}</b> 条 · 已完成调度 <b>${d.completed}</b> · 待处理 <b>${d.waiting}</b> · 待自动处理 <b>${d.pending}</b>${d.blocking ? " · 当前：<b>" + esc(d.blocking.task_id) + "</b> " + esc(d.blocking.dispatch_id) + "（" + esc(d.blocking.status_label || d.blocking.status) + "）" : " · 全部已完成"}`;
   $("flowEmpty").style.display = state.flowRows.length ? "none" : "block";
   $("flowVBody").style.height = (state.flowRows.length * FLOW_ROW_H) + "px";
   renderFlowWindow();
@@ -917,7 +917,9 @@ async function init() {
   document.title = `${ov.station.name || "SFAgent"} · 调度指挥中心`;
 
   // 样本按钮
-  $("judgeSamples").innerHTML = (ov.samples || []).map((s) => `<span class="sample-chip" data-id="${s}">${s}</span>`).join("");
+  $("judgeSamples").innerHTML = (ov.samples || []).length
+    ? (ov.samples || []).map((s) => `<span class="sample-chip" data-id="${s}">${s}</span>`).join("")
+    : '<span class="mini-note">当前业务日期没有可查询的样例订单</span>';
   $("judgeSamples").querySelectorAll(".sample-chip").forEach((el) => el.addEventListener("click", () => runJudge(el.dataset.id)));
 
   buildMap();

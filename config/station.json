@@ -51,6 +51,9 @@
     "vehicle_capacity_orders": 36,
     "vehicle_campus_speed_m_per_min": 133,
     "service_minutes_per_order": 4,
+    "load_prepare_seconds": 180,
+    "load_seconds_per_parcel": 12,
+    "parcel_count_assumption": "订单未提供逐件包裹数时按一单一件演示假设（B3/B5）",
     "high_value_threshold": 5000,
     "road_access_rule": "人工可走全部道路（含步行小径）；无人车仅可走 access 包含 vehicle 的道路"
   },
