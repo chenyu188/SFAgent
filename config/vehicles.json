@@ -66,7 +66,14 @@
         "住宅"
       ],
       "note": "主跑校园与繁荣片区，到工大正门/东门/繁荣街接驳点后由人工上门",
-      "routing_mode": "unmanned_campus_vehicle"
+      "routing_mode": "unmanned_campus_vehicle",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "vehicle_id": "V02",
@@ -114,7 +121,14 @@
         "住宅"
       ],
       "note": "主跑西大直街与和兴片区，到写字楼/地铁口接驳点后由人工上门",
-      "routing_mode": "unmanned_campus_vehicle"
+      "routing_mode": "unmanned_campus_vehicle",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "vehicle_id": "V03",
@@ -161,7 +175,14 @@
         "快递驿站"
       ],
       "note": "备用/接驳车辆，当前维护中（online=false）；用于网点到驿站的大批量接驳",
-      "routing_mode": "unmanned_shuttle"
+      "routing_mode": "unmanned_shuttle",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     }
   ]
 }

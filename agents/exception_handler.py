@@ -7,13 +7,13 @@
      继承物品信息，delivery_history 追加 {attempt,time,resource_id,point_id,exception_type,outcome,note}
      - 无人接/无法进入：改约二次派送（30 分钟后可派，2 小时窗口）
      - 改址：替换为新点位（未指定时取同片区最近的其他点位），5 分钟后可派，2 小时窗口
-     - 拒收/退货：逆向退回，不再自动派送（新单状态 return_to_sender）
+     - 拒收/退货：冻结自动处置，按 E11/B16 转人工接管；人工确认后才建立逆向任务
   3. **把新单任务追加到待处理任务队列尾部** runtime/pending_queue.json（FIFO），新单状态 pending_exception_queue
   4. 处理待处理队列（process_pending，先进先出）时才回送 Agent 1：
      judge_order(new_order, now_ts=处理时刻, incident_type=异常类型)
      - 历史 1 次异常 → L2(G12)；历史 ≥2 次或拒收/退货争议 → L3(G05)；高价值+异常 → L3(G06)
-     - L1/L2 且非逆向 → Agent 2 recommend_for_order 生成路径推荐
-     - L3 → 人工接管不进入 Agent 2；拒收/退货 → return_to_sender
+     - L1/L2 且为普通二次派送 → Agent 2 recommend_for_order 生成路径推荐
+     - L3 / 高价值 / 拒收 / 退货 → 人工接管不进入 Agent 2（不再自动 return_to_sender）
   5. 处理结果写入 runtime/pending_queue.json 的 processed 与 runtime/exception_orders.jsonl
 """
 import json
@@ -293,9 +293,9 @@ def _process_task(store, q, task, ts):
 
     a1 = jj.judge_order(store, new_order, now_ts=ts, incident_type=etype)
     level = a1["level"]
-    if outcome == "return_flow":
-        action, new_status = "return_to_sender", "return_to_sender"
-    elif level == "L3" or high_value:
+    if outcome == "return_flow" or level == "L3" or high_value:
+        # E11/B16：拒收、退货及任何 L3/高价值异常先交人工接管，
+        # 禁止自动生成已生效的逆向动作，也不能绕过人工判断直接退回。
         action, new_status = "manual_takeover", "manual_takeover"
     elif level == "L2":
         action, new_status = "awaiting_human_confirm", "awaiting_redispatch"

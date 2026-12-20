@@ -42,6 +42,11 @@ QUEUE_PATH = qs.INDEX_PATH           # runtime/queues/_index.json
 
 LATE_RISK_MINUTES = 15
 EXCEPTION_TYPES = ["改址", "拒收", "退货", "无人接", "无法进入"]
+NON_DELIVERY_STATUSES = {
+    "exception", "unassigned", "rolled_back", "return_to_sender", "manual_takeover",
+    "awaiting_redispatch", "pending_exception_queue", "approved_redispatch",
+    "manual_intervened",
+}
 
 
 def ts_on(date_str, hm):
@@ -116,6 +121,8 @@ def init_queue(plan, now_ts=None, write=True):
             trips.append({
                 "trip_no": tr["trip_no"], "load": tr["load"], "distance_m": tr.get("distance_m", 0.0),
                 "depart_at": int(tr["depart_at"]), "return_at": int(tr["return_at"]),
+                "load_start_at": int(tr.get("load_start_at", tr["depart_at"])),
+                "load_end_at": int(tr.get("load_end_at", tr["depart_at"])),
                 "return_path_nodes": return_leg.get("path_nodes") or [],
                 "status": "pending", "stops": stops,
             })
@@ -126,7 +133,7 @@ def init_queue(plan, now_ts=None, write=True):
             "op_end": ts_on(date_str, r["op_end_str"][11:16]),
             "status": "idle" if not trips else "waiting",
             "current_node": r["home_node"], "current_trip": None, "current_point": None,
-            "delay_minutes": 0, "assigned_orders": r["assigned_orders"],
+            "delay_minutes": 0, "delay_from": None, "assigned_orders": r["assigned_orders"],
             "trips": trips,
         }
     for u in plan.get("unassigned", []):
@@ -185,6 +192,8 @@ def _trip_from_plan(tr, trip_no):
     return {
         "trip_no": trip_no, "load": tr["load"], "distance_m": tr.get("distance_m", 0.0),
         "depart_at": int(tr["depart_at"]), "return_at": int(tr["return_at"]),
+        "load_start_at": int(tr.get("load_start_at", tr["depart_at"])),
+        "load_end_at": int(tr.get("load_end_at", tr["depart_at"])),
         "return_path_nodes": return_leg.get("path_nodes") or [],
         "status": "pending", "stops": stops,
     }
@@ -208,7 +217,7 @@ def append_plan(q, plan, write=True):
                 "op_start": ts_on(date_str, r["op_start_str"][11:16]),
                 "op_end": ts_on(date_str, r["op_end_str"][11:16]),
                 "status": "waiting", "current_node": pos_mod.STATION_NODE,
-                "current_trip": None, "current_point": None, "delay_minutes": 0,
+                "current_trip": None, "current_point": None, "delay_minutes": 0, "delay_from": None,
                 "assigned_orders": 0, "trips": [],
             }
             q["resources"][rid] = res
@@ -281,9 +290,10 @@ def _add_alert(q, key, atype, severity, message, resource_id=None, dispatch_id=N
 
 def _counters(q):
     c = {"total_orders": len(q["orders"]), "delivered": 0, "in_delivery": 0, "queued": 0,
-         "exception": 0, "rolled_back": 0, "pending_exception_queue": 0, "awaiting_redispatch": 0,
-         "manual_takeover": 0, "return_to_sender": 0, "unassigned": 0, "late": 0, "late_risk": 0,
-         "alerts": len(q["alerts"])}
+        "exception": 0, "rolled_back": 0, "pending_exception_queue": 0, "awaiting_redispatch": 0,
+        "manual_takeover": 0, "return_to_sender": 0, "unassigned": 0, "late": 0, "late_risk": 0,
+        "approved_redispatch": 0, "manual_intervened": 0,
+        "alerts": len(q["alerts"])}
     now_ts = q.get("now")
     for o in q["orders"].values():
         st = o["status"]
@@ -339,6 +349,8 @@ def tick(now_ts, delays=None, events=None, queue=None, save=True):
                        f"延误参数指向未知运力 {rid}", resource_id=rid, at=now_ts)
             continue
         r = q["resources"][rid]
+        if not r.get("delay_from"):
+            r["delay_from"] = int(now_ts)
         r["delay_minutes"] = int(r.get("delay_minutes", 0)) + int(minutes)
         q["events"].append({"at": now_ts, "at_str": fmt_ts(now_ts), "type": "resource_delay",
                             "resource_id": rid, "minutes": int(minutes),
@@ -353,7 +365,11 @@ def tick(now_ts, delays=None, events=None, queue=None, save=True):
     # 3) 按虚拟时间推进每个运力（停靠点状态为唯一事实来源，随后同步到 orders）
     for rid, r in q["resources"].items():
         delay_sec = int(r.get("delay_minutes", 0)) * 60
-        vnow = now_ts - delay_sec
+        delay_from = r.get("delay_from")
+        if delay_from and now_ts > int(delay_from):
+            active_now = now_ts - min(now_ts - int(delay_from), delay_sec)
+        else:
+            active_now = now_ts
         r["current_node"] = r["home_node"]
         r["current_trip"] = None
         r["current_point"] = None
@@ -363,6 +379,13 @@ def tick(now_ts, delays=None, events=None, queue=None, save=True):
         all_done = True
         delivering = False
         for trip in r["trips"]:
+            if delay_from and int(trip["return_at"]) > int(delay_from):
+                vnow = active_now
+                trip_delay = delay_sec
+            else:
+                # 延误上报前已经完成的趟次保持原状态，不因整条时间轴平移而倒退
+                vnow = now_ts
+                trip_delay = 0
             if vnow < trip["depart_at"]:
                 trip["status"] = "pending"
                 all_done = False
@@ -374,7 +397,7 @@ def tick(now_ts, delays=None, events=None, queue=None, save=True):
             elif vnow >= trip["return_at"]:
                 trip["status"] = "done"
                 for st in trip["stops"]:
-                    _complete_stop(st, delay_sec)
+                    _complete_stop(st, trip_delay)
             else:
                 all_done = False
                 delivering = True
@@ -400,7 +423,7 @@ def tick(now_ts, delays=None, events=None, queue=None, save=True):
                             r["current_node"] = st["access_node"]
                         prev_node = st["access_node"]
                     else:
-                        _complete_stop(st, delay_sec)
+                        _complete_stop(st, trip_delay)
                         prev_node = st["access_node"]
         if all_done:
             r["status"] = "done"
@@ -411,8 +434,7 @@ def tick(now_ts, delays=None, events=None, queue=None, save=True):
 
     # 3b) 同步订单状态（exception / unassigned 不被覆盖）
     for did, oo in q["orders"].items():
-        if oo["status"] in ("exception", "unassigned", "rolled_back", "return_to_sender",
-                            "manual_takeover", "awaiting_redispatch", "pending_exception_queue"):
+        if oo["status"] in NON_DELIVERY_STATUSES:
             continue
         oo["status"] = "queued"
         oo["delivered_at"] = None
@@ -436,7 +458,8 @@ def tick(now_ts, delays=None, events=None, queue=None, save=True):
     # 4) 告警检测：超时预警 / 已超时
     warn_sec = LATE_RISK_MINUTES * 60
     for did, o in q["orders"].items():
-        if o["status"] in ("delivered", "exception", "unassigned"):
+        if o["status"] == "delivered" or o["status"] in NON_DELIVERY_STATUSES:
+            o["late_risk"] = False
             continue
         if o.get("deadline") is None or o.get("resource_id") is None:
             continue
@@ -471,9 +494,16 @@ def tick(now_ts, delays=None, events=None, queue=None, save=True):
 
 
 def _complete_stop(st, delay_sec):
-    has_exception = any(o["status"] == "exception" for o in st["orders"])
+    has_exception = any(o["status"] in ("exception", "rolled_back") for o in st["orders"])
     for so in st["orders"]:
         if so["status"] in ("delivered", "exception", "rolled_back"):
+            continue
+        if has_exception:
+            # B14：同一停靠点内出现任一异常，整组停止自动签收，保留逐件状态交人工
+            so["status"] = "exception"
+            so["delivered_at"] = None
+            so["exception_reported"] = True
+            so.setdefault("exception_type", "同组异常待核实")
             continue
         so["status"] = "delivered"
         so["delivered_at"] = int(st["service_end_at"] + delay_sec)
@@ -669,7 +699,8 @@ def main():
             q0 = load_queue()
             ts = ts_on(q0["date"], a.at)
         else:
-            ts = int(time.time())
+            q0 = load_queue()
+            ts = int(q0.get("now") or time.time())
         updated = pos_mod.report_positions(store, reports, ts=ts, write=True)
         print(json.dumps({"reported": len(updated), "live_positions": "runtime/positions/live.json",
                           "entries": updated}, ensure_ascii=False, indent=2))
@@ -682,7 +713,7 @@ def main():
         elif a.at:
             ts = ts_on(q0["date"], a.at)
         else:
-            ts = int(time.time())
+            ts = int(q0.get("now") or time.time())
         try:
             rec = exc_mod.enqueue_exception(_get_store(), q0, a.dispatch_id, a.type, ts, new_point_id=a.new_point)
         except Exception as e:
@@ -757,7 +788,7 @@ def main():
     q = load_queue()
 
     if a.cmd == "tick":
-        ts = ts_on(q["date"], a.at) if a.at else int(time.time())
+        ts = ts_on(q["date"], a.at) if a.at else int(q.get("now") or time.time())
         delays = dict(_parse_delay(x) for x in a.delay)
         events = [_parse_event(x) for x in a.event]
         tick(ts, delays=delays, events=events, queue=q, save=True)

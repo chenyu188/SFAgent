@@ -50,6 +50,89 @@ def _edge_adj(store, mode, cache):
     return cache[mode]
 
 
+def _independent_simulate(store, res, trips, plan_start, cache):
+    """Agent 3 独立时间复算：不复用 Agent 2 的 simulate 实现。"""
+    mode = res.get("mode")
+    if mode not in store._adj:
+        return None
+    speed = store.modes[mode]["speed_m_per_min"]
+    defaults = store.station.get("defaults", {}) or {}
+    load_prepare = int(defaults.get("load_prepare_seconds", 180))
+    load_per_parcel = int(defaults.get("load_seconds_per_parcel", 12))
+    service_sec = float(defaults.get("service_minutes_per_order", 4)) * 60.0
+    walk_speed = 80.0
+    free_at = res.get("_ready_at")
+    total_late, late_orders, total_dist = 0.0, 0, 0.0
+    out_trips = []
+
+    def leg(a, b):
+        key = (mode, a, b)
+        if key not in cache:
+            cache[key] = jj.dijkstra(store, a, b, mode)
+        return cache[key]
+
+    for trip in trips:
+        eligible = max(int(o["eligible_at"]) for s in trip for o in s["orders"])
+        load_start = max(int(plan_start), int(res["op_start"]), eligible)
+        if free_at is not None:
+            load_start = max(load_start, int(free_at))
+        parcels = sum(jj.parcel_count_of(o) for s in trip for o in s["orders"])
+        load_sec = load_prepare + load_per_parcel * parcels
+        depart = load_start + load_sec
+        cur = res["home"]
+        t = float(depart)
+        trip_dist = 0.0
+        stops_out = []
+        for stop in trip:
+            point = store.points[stop["point_id"]]
+            lg = leg(cur, point["access_node"])
+            if not lg["reachable"]:
+                return None
+            connector = store.connectors.get(stop["point_id"])
+            handoff_m = connector["length_m"] if connector else 0.0
+            walk = handoff_m / walk_speed
+            arrive = t + (lg["distance_m"] / speed + walk) * 60.0
+            ready = max(int(o["eligible_at"]) for o in stop["orders"])
+            start = max(arrive, ready)
+            end = start + service_sec
+            late_here = 0.0
+            n_late = 0
+            for o in stop["orders"]:
+                late_min = max(0.0, (end - int(o["deadline"])) / 60.0)
+                late_here += late_min
+                n_late += 1 if late_min > 0 else 0
+            total_late += late_here
+            late_orders += n_late
+            stops_out.append({
+                "point_id": stop["point_id"], "orders": stop["orders"],
+                "from_node": cur, "access_node": point["access_node"], "leg": lg,
+                "handoff_minutes": round(walk, 2),
+                "arrive_at": int(round(arrive)), "service_start_at": int(round(start)),
+                "service_end_at": int(round(end)), "late_minutes": round(late_here, 2),
+                "late_orders": n_late,
+            })
+            trip_dist += lg["distance_m"] + handoff_m
+            t = end + walk * 60.0
+            cur = point["access_node"]
+        ret = leg(cur, res["home"])
+        if not ret["reachable"]:
+            return None
+        t += ret["distance_m"] / speed * 60.0
+        trip_dist += ret["distance_m"]
+        total_dist += trip_dist
+        free_at = int(round(t))
+        out_trips.append({
+            "depart_at": int(round(depart)), "return_at": free_at,
+            "load_start_at": int(round(load_start)), "load_end_at": int(round(depart)),
+            "load_minutes": round(load_sec / 60.0, 2), "distance_m": round(trip_dist, 1),
+            "load": sum(len(s["orders"]) for s in trip),
+            "parcel_count": parcels, "stops": stops_out, "return_leg": ret,
+        })
+    end_ok = not (free_at is not None and free_at > int(res["op_end"]))
+    return {"trips": out_trips, "lateness": round(total_late, 2), "late_orders": late_orders,
+            "finish": free_at, "end_ok": end_ok, "distance_m": round(total_dist, 1)}
+
+
 # ---------------------------------------------------------------------------
 # 审核
 # ---------------------------------------------------------------------------
@@ -70,7 +153,15 @@ def audit_plan(store, orders, plan, cfg=None):
             item["fix"] = fix
         issues.append(item)
 
-    order_by_id = {o["dispatch_id"]: o for o in orders}
+    order_by_id = {}
+    for o in orders:
+        normalized = dict(o)
+        for field in ("eligible_at", "deadline", "arrived_at"):
+            if field in normalized:
+                parsed = jj.parse_timestamp(normalized.get(field))
+                if parsed is not None:
+                    normalized[field] = parsed
+        order_by_id[normalized.get("dispatch_id")] = normalized
     date_str = plan.get("date") or "2026-12-15"
     plan_start = int(plan.get("plan_start") or 0)
     try:
@@ -131,10 +222,16 @@ def audit_plan(store, orders, plan, cfg=None):
                 fix={"exclude_resources": [rid]})
             continue
         mode = avail["mode"]
-        if r.get("routing_mode") != mode:
-            add("A02", f"运力 {rid} 通行模式 {r.get('routing_mode')} 与配置 {mode} 不一致", resource_id=rid,
+        reported_mode = r.get("routing_mode")
+        mode_valid = True
+        if reported_mode != mode:
+            add("A02", f"运力 {rid} 通行模式 {reported_mode} 与配置 {mode} 不一致", resource_id=rid,
                 fix={"exclude_resources": [rid]})
-            mode = r.get("routing_mode") or mode
+            mode_valid = False
+        if mode not in store._adj:
+            add("A02", f"运力 {rid} 配置的通行模式 {mode} 不存在于 routing.json", resource_id=rid,
+                fix={"exclude_resources": [rid]})
+            mode_valid = False
         home = avail["home"]
         cap = avail["capacity"]
         dmax = avail["daily_max"]
@@ -153,6 +250,9 @@ def audit_plan(store, orders, plan, cfg=None):
             add("A02", f"运力 {rid} 服务片区 {avail['zones']} 不包含订单片区 {bad_zones}", resource_id=rid,
                 fix={"exclude_resources": [rid]})
 
+        if not mode_valid:
+            # 未知/不匹配的通行模式无法复核路网；已记录 A02，跳过依赖该模式的计算
+            continue
         adj = _edge_adj(store, mode, cache)
         trips_rebuilt = []
         resource_leg_bad = False
@@ -167,6 +267,16 @@ def audit_plan(store, orders, plan, cfg=None):
             if load_actual > cap:
                 add("A03", f"运力 {rid} 第 {tno} 趟装载 {load_actual} 单，超过容量 {cap}", resource_id=rid,
                     trip_no=tno, fix={"exclude_resources": [rid]})
+            trip_orders = [order_by_id[o["dispatch_id"]] for st in stops
+                           for o in st.get("orders", []) if o.get("dispatch_id") in order_by_id]
+            cap3 = jj.capacity_totals(avail, trip_orders)
+            if cap3["exceeded"]:
+                add("A03", f"运力 {rid} 第 {tno} 趟三维容量超限："
+                           f"{json.dumps(cap3['exceeded'], ensure_ascii=False)}",
+                    resource_id=rid, trip_no=tno, fix={"exclude_resources": [rid]})
+            if not cap3["verified"]:
+                add("A03", f"运力 {rid} 第 {tno} 趟三维容量未核实（缺 {','.join(cap3['missing_fields'])}）",
+                    resource_id=rid, trip_no=tno, severity="warning", action="accept")
 
             # ---- A04 路网逐段校验 ----
             prev_node = home
@@ -259,7 +369,7 @@ def audit_plan(store, orders, plan, cfg=None):
         res_sim = {"id": rid, "mode": mode, "home": home,
                    "op_start": avail["op_start"], "op_end": avail["op_end"],
                    "_ready_at": r.get("ready_at")}
-        sch = pa.simulate(store, res_sim, trips_rebuilt, plan_start, cache)
+        sch = _independent_simulate(store, res_sim, trips_rebuilt, plan_start, cache)
         if sch is None:
             add("A04", f"运力 {rid} 的路线在路网上不可达（模拟失败）", resource_id=rid,
                 fix={"exclude_resources": [rid]})
@@ -404,10 +514,60 @@ def merge_revision(old, new):
     return merged
 
 
+def collect_escalated_orders(orders, plan, audit):
+    """把最终轮仍未通过的阻断性问题反查到原订单号。
+
+    优先使用 issue.dispatch_id；只有 resource_id/trip_no 时按最终方案反查
+    该趟涉及的订单。未排入订单也纳入。按原单号去重。
+    """
+    order_ids = {o.get("dispatch_id") for o in orders}
+    out = set()
+    if audit:
+        for issue in audit.get("issues", []):
+            if issue.get("severity") != "error":
+                continue
+            did = issue.get("dispatch_id")
+            if did in order_ids:
+                out.add(did)
+                continue
+            rid, tno = issue.get("resource_id"), issue.get("trip_no")
+            if not rid or not plan:
+                continue
+            for r in plan.get("resources", []):
+                if r.get("resource_id") != rid:
+                    continue
+                for tr in r.get("trips", []):
+                    if tno is not None and tr.get("trip_no") != tno:
+                        continue
+                    for st in tr.get("stops", []):
+                        for so in st.get("orders", []):
+                            if so.get("dispatch_id") in order_ids:
+                                out.add(so["dispatch_id"])
+    if plan:
+        for u in plan.get("unassigned", []):
+            if u.get("dispatch_id") in order_ids:
+                out.add(u["dispatch_id"])
+    return sorted(out)
+
+
+def queue_resource_state(date_str):
+    """从当前执行队列提取同一业务日的 ready_at / assigned_today，供新批次继承占用。"""
+    q = qs.load_queue()
+    if not q or q.get("date") != date_str:
+        return None
+    ready_at, assigned_today = {}, {}
+    for rid, r in (q.get("resources") or {}).items():
+        assigned_today[rid] = int(r.get("assigned_orders", 0) or 0)
+        trips = r.get("trips") or []
+        ready_at[rid] = max(int(t["return_at"]) for t in trips) if trips else 0
+    return {"ready_at": ready_at, "assigned_today": assigned_today}
+
+
 def dispatch_plan(plan, orders, now_ts=None):
     """PASS 后下发：写任务队列 + 追加下发日志。"""
     RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
-    dispatched_at = int(now_ts) if now_ts is not None else int(time.time())
+    real_now = int(time.time())
+    dispatched_at = int(now_ts) if now_ts is not None else int(plan.get("plan_start") or real_now)
     date_code = plan["date"].replace("-", "")
     batches = sorted({o.get("batch_id", "") for o in orders if o.get("batch_id")})
     tag = batches[0].split("-")[-1] if len(batches) == 1 else "BATCH"
@@ -422,13 +582,25 @@ def dispatch_plan(plan, orders, now_ts=None):
     plan["plan_id"] = plan_id
 
     queue_now = int(now_ts) if now_ts is not None else int(plan["plan_start"])
-    archived = qs.archive_current_queue()      # 旧队列归档到 runtime/queues/archive/<日期>/<plan_id>/
-    q = ma.init_queue(plan_with_id, now_ts=queue_now)
+    existing = qs.load_queue()
+    archived = None
+    if existing and existing.get("date") == plan["date"]:
+        # 同一业务日：继承在途/已批准任务，只追加新批次，不重新初始化
+        overlap = sorted({o.get("dispatch_id") for o in orders}
+                         & set((existing.get("orders") or {}).keys()))
+        if overlap:
+            raise ValueError("执行队列已包含本批订单，禁止重复下发：" + ",".join(overlap[:8]))
+        q = ma.append_plan(existing, plan, write=True)
+    else:
+        archived = qs.archive_current_queue()      # 旧队列归档到 runtime/queues/archive/<日期>/<plan_id>/
+        q = ma.init_queue(plan_with_id, now_ts=queue_now)
     used = [r["resource_id"] for r in plan["resources"] if r.get("trip_count", 0) > 0]
     rec = {
         "plan_id": plan_id,
         "dispatched_at": dispatched_at,
         "dispatched_at_str": ma.fmt_ts(dispatched_at),
+        "recorded_at": real_now,
+        "recorded_at_str": ma.fmt_ts(real_now),
         "date": plan["date"],
         "orders_total": len(orders),
         "assigned_orders": plan["summary"]["assigned_orders"],
@@ -456,7 +628,8 @@ def dispatch_plan(plan, orders, now_ts=None):
 
 
 def run_audit_workflow(store, orders, date_str=None, plan_start_ts=None, resource_ids=None, max_rounds=None,
-                       dispatch=True, existing_plan=None, now_ts=None, cfg=None, include_plan=False):
+                       dispatch=True, existing_plan=None, now_ts=None, cfg=None, include_plan=False,
+                       resource_state=None):
     """规划（Agent 2）→ 审核（Agent 3）⇄ 修订 → 通过下发任务队列。"""
     cfg = cfg or load_cfg()
     th = cfg["thresholds"]
@@ -465,6 +638,7 @@ def run_audit_workflow(store, orders, date_str=None, plan_start_ts=None, resourc
     orders = list(orders)
     if date_str is None:
         date_str = existing_plan["date"] if existing_plan else ((orders[0].get("arrival_date") if orders else "") or "2026-12-15")
+    base_resource_state = resource_state if resource_state is not None else queue_resource_state(date_str)
 
     revision = {}
     rounds = []
@@ -477,7 +651,8 @@ def run_audit_workflow(store, orders, date_str=None, plan_start_ts=None, resourc
         else:
             ps = plan_start_ts if (rnd == 1 and existing_plan is None) else (plan["plan_start"] if plan else plan_start_ts)
             plan = pa.plan_batch(store, orders, date_str=date_str, plan_start_ts=ps,
-                                 resource_ids=resource_ids, revision=revision or None)
+                                 resource_ids=resource_ids, revision=revision or None,
+                                 resource_state=base_resource_state)
         audit = audit_plan(store, orders, plan, cfg)
         rounds.append({
             "round": rnd,
@@ -508,13 +683,11 @@ def run_audit_workflow(store, orders, date_str=None, plan_start_ts=None, resourc
             break
         revision = new_rev
 
-    escalated = sorted(
-        {i["dispatch_id"] for i in audit["issues"] if i["rule"] in ("A01", "A07") and i.get("dispatch_id")}
-        | {u["dispatch_id"] for u in plan.get("unassigned", [])}
-    )
+    escalated = collect_escalated_orders(orders, plan, audit)
     dispatch_info = None
     if final_verdict == "PASS" and dispatch:
-        dispatch_info = dispatch_plan(plan, orders, now_ts=now_ts)
+        business_dispatch_at = int(now_ts) if now_ts is not None else int(plan.get("plan_start") or time.time())
+        dispatch_info = dispatch_plan(plan, orders, now_ts=business_dispatch_at)
     result = {
         "workflow": "audit_dispatch",
         "verdict": final_verdict,
@@ -543,7 +716,7 @@ def _wave_key(batch_id):
 
 
 def run_day_workflow(store, orders, date_str=None, waves=None, max_rounds=None, dispatch=True,
-                     now_ts=None, cfg=None, include_plan=False, triage=True, confirm_l2=True):
+                     now_ts=None, cfg=None, include_plan=False, triage=True, confirm_l2=False):
     """全天多到港波次滚动调度（含 Agent 1 三级判定的分流）。
 
     每个到港批次（W1 08:00 / W2 10:00 / W3 13:00 / W4 16:00 / W5 18:00 / W6 19:30）：
@@ -578,6 +751,18 @@ def run_day_workflow(store, orders, date_str=None, waves=None, max_rounds=None, 
     q = None
     plan_id = None
     archived = None
+    existing = qs.load_queue()
+    if existing and existing.get("date") == date_str:
+        q = existing
+    if dispatch:
+        date_code = date_str.replace("-", "")
+        seq = 1
+        if DISPATCH_LOG.exists():
+            with open(DISPATCH_LOG, encoding="utf-8") as f:
+                seq = sum(1 for line in f if line.strip()) + 1
+        plan_id = f"PLAN-{date_code}-DAY-{seq:03d}"
+    last_dispatch_business = None
+    dispatched_any = False
     wave_results = []
     active_resources = set()
 
@@ -680,8 +865,7 @@ def run_day_workflow(store, orders, date_str=None, waves=None, max_rounds=None, 
             "resources": [r["resource_id"] for r in plan["resources"] if r.get("trip_count", 0) > 0] if plan else [],
             "rounds": rounds,
             "escalated_orders": sorted(set(l3_ids) | (
-                {i["dispatch_id"] for i in audit["issues"] if i["rule"] in ("A01", "A07") and i.get("dispatch_id")}
-                | {u["dispatch_id"] for u in plan.get("unassigned", [])} if plan else set())),
+                set(collect_escalated_orders(plan_orders, plan, audit)) if plan else set())),
             "pending_confirmation_orders": pending_l2_ids,
             "dispatched": False,
         }
@@ -689,19 +873,18 @@ def run_day_workflow(store, orders, date_str=None, waves=None, max_rounds=None, 
         if dispatch and verdict in ("PASS", "PARTIAL") and plan:
             if q is None:
                 archived = qs.archive_current_queue()
-                date_code = date_str.replace("-", "")
-                seq = 1
-                if DISPATCH_LOG.exists():
-                    with open(DISPATCH_LOG, encoding="utf-8") as f:
-                        seq = sum(1 for line in f if line.strip()) + 1
-                plan_id = f"PLAN-{date_code}-DAY-{seq:03d}"
                 plan_with_id = dict(plan)
                 plan_with_id["plan_id"] = plan_id
                 plan_with_id["dispatched_at"] = int(now_ts) if now_ts is not None else int(plan["plan_start"])
+                last_dispatch_business = plan_with_id["dispatched_at"]
                 q = ma.init_queue(plan_with_id, now_ts=int(now_ts) if now_ts is not None else int(plan["plan_start"]), write=False)
                 wres["plan_id"] = plan_id
+                dispatched_any = True
             else:
+                plan_id = plan_id or f"PLAN-{date_str.replace('-', '')}-DAY-001"
                 ma.append_plan(q, plan, write=False)
+                last_dispatch_business = int(now_ts) if now_ts is not None else int(plan["plan_start"])
+                dispatched_any = True
             wres["dispatched"] = True
             active_resources.update(r["resource_id"] for r in plan["resources"] if r.get("trip_count", 0) > 0)
 
@@ -715,16 +898,18 @@ def run_day_workflow(store, orders, date_str=None, waves=None, max_rounds=None, 
         wave_results.append(wres)
 
     dispatch_info = None
-    if dispatch and q is not None:
+    if dispatch and q is not None and dispatched_any:
         q["updated_at"] = int(now_ts) if now_ts is not None else int(q.get("now") or 0)
         q["counters"] = ma._counters(q)
         ma.save_queue(q)
-        dispatched_at = int(now_ts) if now_ts is not None else int(time.time())
+        real_now = int(time.time())
+        dispatched_at = int(now_ts) if now_ts is not None else int(last_dispatch_business or real_now)
         assigned_total = sum(1 for o in q["orders"].values() if o["status"] != "unassigned")
         unassigned_total = sum(1 for o in q["orders"].values() if o["status"] == "unassigned")
         all_trips = sum(len(r.get("trips") or []) for r in q["resources"].values())
         rec = {
             "plan_id": plan_id, "dispatched_at": dispatched_at, "dispatched_at_str": ma.fmt_ts(dispatched_at),
+            "recorded_at": real_now, "recorded_at_str": ma.fmt_ts(real_now),
             "date": date_str, "mode": "day_multi_wave",
             "orders_total": len(orders), "assigned_orders": assigned_total, "unassigned_orders": unassigned_total,
             "trips": all_trips, "resources": sorted(active_resources),
@@ -821,7 +1006,9 @@ def main():
     ap.add_argument("--max-rounds", type=int, default=None, help="最大修订轮次（默认读 config/audit_rules.json）")
     ap.add_argument("--plan-file", help="直接审核已有规划 JSON 文件（不合格会退回 Agent 2 修订）")
     ap.add_argument("--audit-only", action="store_true", help="只审核/修订，不下发任务队列")
-    ap.add_argument("--hold-l2", action="store_true", help="L2 订单留待人工确认不下发（默认模拟人工确认通过并记录）")
+    ap.add_argument("--hold-l2", action="store_true", help="兼容旧参数：L2 默认即留待人工确认")
+    ap.add_argument("--simulate-l2", action="store_true",
+                    help="仅演示用：模拟 L2 人工确认通过（不得计入真实人工审批）")
     ap.add_argument("--include-plan", action="store_true", help="输出中包含最终完整方案")
     ap.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
     a = ap.parse_args()
@@ -855,7 +1042,7 @@ def main():
     if a.day and not a.wave and not a.plan_file:
         out = run_day_workflow(store, orders, date_str=date_str, max_rounds=a.max_rounds,
                                dispatch=not a.audit_only, include_plan=a.include_plan,
-                               confirm_l2=not a.hold_l2)
+                               confirm_l2=a.simulate_l2)
         if a.json:
             print(json.dumps(out, ensure_ascii=False, indent=2))
         else:

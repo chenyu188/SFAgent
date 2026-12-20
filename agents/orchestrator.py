@@ -147,7 +147,7 @@ def run_day_dispatch(date="2026-12-15", limit=0, waves=None, max_rounds=None, di
 # 端到端流水线：Agent 1 判定 → 放行订单 → Agent 2/3 规划审核下发
 # ---------------------------------------------------------------------------
 def run_pipeline(date="2026-12-15", wave=None, batch=None, limit=0, ids=None, at=None,
-                 resources=None, confirm_l2=True, max_rounds=None, store=None):
+                 resources=None, confirm_l2=False, max_rounds=None, store=None):
     """端到端调度流水线：
     Agent 1 判定（只输出 L1/L2/L3）→ L1/L2 交 Agent 2 生成路径推荐 → L1 直接给 Agent 3 审核下发；
     L2 先经人工确认（confirm_l2=True 表示模拟人工确认通过并记录）后进入 Agent 3；
@@ -213,7 +213,7 @@ def report_exception(dispatch_id, exception_type, new_point_id=None, at=None, no
     elif at:
         ts = ma.ts_on(q["date"], at)
     else:
-        ts = int(time.time())
+        ts = int(q.get("now") or time.time())
     rec = exc_mod.enqueue_exception(store, q, dispatch_id, exception_type, ts, new_point_id=new_point_id)
     q["updated_at"] = ts
     q["now"] = max(int(q.get("now", 0) or 0), ts)
@@ -274,7 +274,7 @@ def run_monitor(action="status", at=None, now_ts=None, delays=None, events=None,
             ts = ma.ts_on(q["date"], at)
         else:
             import time
-            ts = int(time.time())
+            ts = int(q.get("now") or time.time())
         updated = ma.pos_mod.report_positions(ma._get_store(), reports, ts=ts, write=True)
         return {"reported": len(updated), "live_positions": "runtime/positions/live.json", "entries": updated}
     if action == "tick":
@@ -284,7 +284,7 @@ def run_monitor(action="status", at=None, now_ts=None, delays=None, events=None,
             ts = ma.ts_on(q["date"], at)
         else:
             import time
-            ts = int(time.time())
+            ts = int(q.get("now") or time.time())
         d = {}
         for k, v in (delays or {}).items():
             d[str(k)] = int(v)

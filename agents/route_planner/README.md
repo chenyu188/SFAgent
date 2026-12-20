@@ -1,5 +1,7 @@
 # 配送规划智能体（route_planner）
 
+> **2026-12-19 修订**：`simulate()` 已按 B3 计入每趟装载准备时间（180 秒 + 每件 12 秒），返站时间包含最后一单服务后步行回接入点；Agent 1/2/3 均要求整趟在班次/运营窗口内完成（E17）。未来可用运力（如 10:00 才开始运营的无人车）可进入等待候选（E14）。最新变更见根目录 `MODIFICATION_STATUS.md`。
+
 文件：`agents/route_planner/plan_agent.py`
 
 职责：给定一批待派订单，为每个派送员 / 无人车生成完整的**多件装载 + 多趟次 + 路网多停靠点**配送方案：装哪些件、按什么顺序送、每段走哪条路、几点到、剩余时效多少。复用 `agents/takeover_judge/judge_agent.py` 的数据加载与内置 Dijkstra。
@@ -9,7 +11,7 @@
 1. **运力池**：按日期筛选在线、工作日（`work_days`）、片区（`service_areas`）匹配的人工派送员和无人车；班次/运营时间从 `config/couriers.json`、`config/vehicles.json` 读取。
 2. **装载容量**：单趟不超过 `capacity_orders`（电动车 40 件、步行 15 件、无人车 36 格口）；达到容量则返回网点 `ST` 补货开下一趟，全天不超过 `daily_max_orders`。
 3. **路网路径**：每段行程都用 Dijkstra 沿 `data/map/hit_station_map.json` 的路网计算（按 `config/routing.json` 的通行模式过滤道路），不采用直线；到点后按 `connector_edges` 步行接驳。
-4. **同点位合并**：同一地图点位的多件订单合并为一个停靠点，只算一次行驶与一次 4 分钟服务（车辆为到接入节点后人工接驳）。
+4. **同点位合并**：同一地图点位的多件订单合并为一个停靠点，只算一次行驶与一次 4 分钟服务（车辆为到接入节点后人工接驳）。每趟开始前增加 180 秒准备 + 每件 12 秒的装载时长；每趟开始时间 = max(规划起始、班次开始、包裹备齐、上一趟返回) + 装载时长。
 5. **时效约束**：每趟出发时刻 = max(规划时刻, 班次/运营开始, 本趟订单最晚 `eligible_at`, 运力空闲时刻)；到站服务完成时刻 ≤ `deadline` 才算不迟到；迟到会被标记 `late: true` 并计入汇总。
 6. **规划算法**：订单按 `deadline` 紧急度排序，逐单尝试插入每个可用运力的已有趟次（所有位置 / 同点位合并）或新开一趟；选择标准依次为：总迟到分钟最小 → **无人车优先**（无人车段不计入人工耗时）→ 当日负载率（已排件数/每日上限）最小 → 新增结束时刻最小 → 运力编号（均衡负载）。
    - 多波次滚动：`plan_batch(..., resource_state={"ready_at": {...}, "assigned_today": {...}})`，新趟次不早于上一批回到网点时刻，且当日已排件数计入每日上限与负载率。
@@ -40,7 +42,7 @@ python agents/route_planner/plan_agent.py --date 2026-12-15 --wave W4 --out plan
 
 Agent 1 只输出 L1/L2/L3；对 L1/L2 订单由本函数生成**一条路径推荐**（L3 不调用）：
 - 起点规则：实时位置（GPS / 位置日志）或任务队列；**在途（车上有货）→ 先送完当前趟全部货物回网点 ST，再从 ST 出发**（`start_position.source="after_current_trip"`，含 `busy_until/busy_remaining_minutes`）
-- 排序：可行优先 → 无人车优先 → 余量降序 → 距离升序；返回 `recommendation{resource_id, name, routing_mode, start_position, distance_m, eta_minutes, eta_at_str, slack_minutes, feasible, path_nodes, road_names}` 与 `alternatives`（备选摘要）
+- 排序：可行优先 → 立即可执行优先 → 无人车优先 → 余量降序 → 距离升序；返回 `recommendation{resource_id, name, routing_mode, start_position, distance_m, eta_minutes, eta_at_str, slack_minutes, feasible, return_at, shift_ok, load_minutes, path_nodes, road_names}` 与 `alternatives`（备选摘要）
 - CLI：`python agents/route_planner/plan_agent.py --recommend SF2600001 [--at HH:MM]`；或 MCP `route_recommend`、A2A `delivery-plan` 传 `{"dispatch_id":"..."}`、Web `POST /api/recommend`
 
 ### 审核退回修订参数（revision）

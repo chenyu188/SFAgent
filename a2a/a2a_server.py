@@ -57,7 +57,7 @@ SKILLS = [
     {
         "id": "audit-dispatch",
         "name": "审核与下发任务队列（Agent 3）",
-        "description": "独立复核 Agent 2 规划（A01–A07），不合格退回修订（最多 max_rounds 轮），通过则下发到 runtime/queues/ 任务队列；传 {"day":true} 走全天多波次滚动调度 W1→W6。",
+        "description": "独立复核 Agent 2 规划（A01–A07），不合格退回修订（最多 max_rounds 轮），通过则下发到 runtime/queues/ 任务队列；传 {\"day\":true} 走全天多波次滚动调度 W1→W6。",
         "tags": ["audit", "dispatch", "task-queue"],
         "examples": ["{\"date\":\"2026-12-15\",\"wave\":\"W1\"}", "{\"date\":\"2026-12-15\",\"wave\":\"W1\",\"dispatch\":false}"],
         "inputModes": ["application/json"],

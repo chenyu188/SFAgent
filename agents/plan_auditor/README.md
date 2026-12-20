@@ -1,5 +1,7 @@
 # 审核下发智能体（Agent 3）
 
+> **2026-12-19 修订**：非法/不匹配 `routing_mode` 不再触发审核崩溃，而是记录 A02 并跳过该运力的路网计算（E04）；A06 等最终轮仍阻断的订单会进入 `escalated_orders`，不再只统计 A01/A07（E03）；下发日志的 `dispatched_at` 使用业务时钟并另存 `recorded_at` 系统时间（E16）。
+
 文件：`agents/plan_auditor/audit_agent.py`　规则配置：`config/audit_rules.json`
 
 职责：独立复核 Agent 2 的规划方案；不合格则带修改指令退回 Agent 2 重修（最多 3 轮）；合格则下发到任务队列 `runtime/queues/`；不可修复问题（运力确实不足、数据非法）直接升级人工。
@@ -24,6 +26,7 @@
   - A06 迟到订单 → `boost_orders` 提升优先级 + `avoid_order_resources` 避开原运力
 - 多轮修订时指令累积合并；若一轮退回后没有新指令、或达到 `max_revision_rounds` 仍不通过 → `ESCALATE`，输出 `escalated_orders` 与 `escalation_note`。
 - `PASS` 且 `dispatch=true`：生成 `plan_id`（如 `PLAN-20261215-W1-001`），调用 `fleet_monitor.init_queue` 写入 `runtime/queues/`（订单状态 `queued`，未排订单状态 `unassigned`），并向 `runtime/dispatch_log.jsonl` 追加下发记录。
+- `escalated_orders` 汇总最终轮仍为 error 的 A01–A07 关联订单：优先按 `dispatch_id`，无单号时按 `resource_id/trip_no` 反查方案订单，并合并 `unassigned`；按订单号去重。
 
 ## 全天多波次滚动调度（`--day`）
 
