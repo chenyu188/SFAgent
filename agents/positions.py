@@ -65,6 +65,16 @@ def fmt_ts(ts):
     return datetime.fromtimestamp(int(ts), TZ_SH).strftime("%Y-%m-%d %H:%M:%S")
 
 
+def effective_time(resource, ts):
+    """延误从上报时刻开始冻结资源时钟，不回溯已完成的时段。"""
+    delay_sec = int(resource.get("delay_minutes", 0) or 0) * 60
+    delay_from = resource.get("delay_from")
+    ts = int(ts)
+    if not delay_from or ts <= int(delay_from):
+        return ts
+    return ts - min(ts - int(delay_from), delay_sec)
+
+
 def _read_json(path, default=None):
     if not Path(path).exists():
         return default
@@ -319,8 +329,7 @@ def update_live_positions(store, q, ts, write=True, tracks=True):
     positions = {}
     track_rows = []
     for rid, r in q.get("resources", {}).items():
-        delay_sec = int(r.get("delay_minutes", 0)) * 60
-        pos = position_at(store, r, ts - delay_sec)
+        pos = position_at(store, r, effective_time(r, ts))
         entry = {
             "resource_id": rid, "resource_type": r.get("resource_type"),
             "name": r.get("name"), "routing_mode": r.get("routing_mode"),
@@ -481,13 +490,25 @@ def current_trip_state(resource_id, ts, queue=None):
     if not r:
         return base
     delay_sec = int(r.get("delay_minutes", 0)) * 60
+    delay_from = r.get("delay_from")
     ts = int(ts)
     base["state_known"] = True
     intervals = []
     for tr in sorted(r.get("trips") or [], key=lambda t: int(t["depart_at"])):
-        d = int(tr["depart_at"]) + delay_sec
-        ret = int(tr["return_at"]) + delay_sec
-        intervals.append({"start": d, "end": ret, "trip_no": tr.get("trip_no")})
+        d = int(tr["depart_at"])
+        ret = int(tr["return_at"])
+        load_start = int(tr.get("load_start_at", tr["depart_at"]))
+        if delay_from:
+            if ret <= int(delay_from):
+                pass
+            elif load_start >= int(delay_from):
+                load_start += delay_sec
+                d += delay_sec
+                ret += delay_sec
+            else:
+                ret += delay_sec
+        intervals.append({"start": load_start, "end": ret, "trip_no": tr.get("trip_no"),
+                          "depart_at": d, "load_start_at": load_start})
         if d > ts:
             base["future_trips"].append({"trip_no": tr.get("trip_no"), "depart_at": d, "return_at": ret})
         if d <= ts < ret:

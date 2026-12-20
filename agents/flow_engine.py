@@ -34,6 +34,8 @@ for _sub in ("agents", "agents/takeover_judge", "agents/route_planner"):
 import judge_agent as jj  # noqa: E402
 import plan_agent as pa  # noqa: E402
 import positions as pos_mod  # noqa: E402
+import monitor_agent as ma  # noqa: E402
+import queue_store as qs  # noqa: E402
 from time_utils import parse_order_timestamp, parse_timestamp  # noqa: E402
 
 RUNTIME_DIR = ROOT / "runtime"
@@ -62,7 +64,8 @@ MANUAL_MODES = {
 ORDER_FIELDS = ("dispatch_id", "station_id", "arrived_at", "address", "norm_x", "norm_y",
                 "dispatch_type", "deadline", "item_type", "item_name", "item_price", "price_basis",
                 "item_features", "delivery_history", "weather_forecast", "batch_id", "arrival_date",
-                "cross_day", "deferred_next_day", "eligible_at", "sort_minutes", "customer_note")
+                "cross_day", "deferred_next_day", "eligible_at", "sort_minutes", "customer_note",
+                "parcel_count", "parcel_weight_kg", "parcel_volume_m3")
 
 
 def fmt_ts(ts):
@@ -113,6 +116,76 @@ def _business_now(fq, ts=None):
         return pa.ts_on(fq.get("date") or "2026-12-15", "08:00")
     except Exception:
         return int(time.time())
+
+
+def _dispatch_to_execution_queue(store, task, ts):
+    """把流程审批通过的订单真正追加到 Agent 4 的执行队列。
+
+    返回 (ok, receipt_or_error)。只有执行队列写入成功才允许流程把任务标记为
+    dispatched；同一业务日继承已有在途/已批准任务，不重新初始化。
+    """
+    order = dict(task["order"])
+    rec = ((task.get("agent2") or {}).get("recommendation")) or {}
+    rid = rec.get("resource_id")
+    if not rid:
+        return False, {"error": "Agent 2 未给出可执行运力"}
+    date_str = order.get("arrival_date") or (rec.get("evaluated_at_str", "")[:10]) or "2026-12-15"
+    q = qs.load_queue()
+    if q and q.get("date") != date_str:
+        # 换业务日：旧日队列整体归档，新日从空队列开始
+        qs.archive_current_queue()
+        q = None
+    resource_state = None
+    if q:
+        ready_at = {}
+        assigned_today = {}
+        for r_id, r in (q.get("resources") or {}).items():
+            assigned_today[r_id] = int(r.get("assigned_orders", 0) or 0)
+            trips = r.get("trips") or []
+            ready_at[r_id] = max(int(t["return_at"]) for t in trips) if trips else 0
+        resource_state = {"ready_at": ready_at, "assigned_today": assigned_today}
+    plan = pa.plan_batch(store, [order], date_str=date_str, plan_start_ts=int(ts),
+                         resource_ids=[rid], resource_state=resource_state)
+    if not plan.get("summary", {}).get("assigned_orders"):
+        reasons = plan.get("unassigned") or []
+        return False, {"error": "无法写入执行队列",
+                       "reason": reasons[0].get("reason") if reasons else "资源不足"}
+    if q is None:
+        plan_id = f"FLOW-{date_str.replace('-', '')}-001"
+        plan = dict(plan, plan_id=plan_id)
+        q = ma.init_queue(plan, now_ts=int(ts), write=True)
+    else:
+        q = ma.append_plan(q, plan, write=True)
+    oo = (q.get("orders") or {}).get(order.get("dispatch_id"))
+    if not oo or oo.get("resource_id") != rid:
+        return False, {"error": "执行队列回执核对失败", "dispatch_id": order.get("dispatch_id")}
+    receipt = {
+        "ok": True, "queue_order_status": oo.get("status"), "resource_id": oo.get("resource_id"),
+        "trip_no": oo.get("trip_no"), "stop_seq": oo.get("stop_seq"),
+        "plan_id": q.get("plan_id"), "queue_path": "runtime/queues/_index.json",
+    }
+    try:
+        pos_mod.update_live_positions(store, q, int(ts), write=True, tracks=False)
+    except Exception:
+        pass
+    return True, receipt
+
+
+def _current_routes_from_queue():
+    """把执行队列中尚未完成/尚未释放的订单映射为 build_candidates 的 current_routes。"""
+    q = qs.load_queue()
+    if not q:
+        return {}
+    out = {}
+    for rid, r in (q.get("resources") or {}).items():
+        outstanding = []
+        for tr in r.get("trips") or []:
+            for st in tr.get("stops") or []:
+                for so in st.get("orders") or []:
+                    if so.get("status") not in ("delivered", "rolled_back"):
+                        outstanding.append(so.get("dispatch_id"))
+        out[rid] = outstanding
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -187,12 +260,36 @@ def micro_audit(store, order, rec, ts):
                     break
             if pnodes[-1] != pt["access_node"]:
                 issues.append(f"A04 路径终点 {pnodes[-1]} 不是点位接入节点 {pt['access_node']}")
-        if not rec.get("feasible", False):
-            issues.append(f"A06 时效不可行（预计余量 {rec.get('slack_minutes')} 分钟）")
-        if rec.get("shift_ok") is False or (
-                rec.get("return_at") and rec.get("shift_end") and rec["return_at"] > rec["shift_end"]):
-            issues.append(f"A05 班次/运营结束前无法完成整趟（预计回站 {rec.get('return_at_str')}，"
-                          f"窗口结束 {rec.get('shift_end_str')}）")
+        rid = rec.get("resource_id")
+        rtype = rec.get("resource_type")
+        resource = next((c for c in store.couriers if c.get("courier_id") == rid), None) if rtype == "courier" \
+            else next((v for v in store.vehicles if v.get("vehicle_id") == rid), None)
+        deadline = jj.parse_order_timestamp(order.get("deadline"))
+        if resource is None or deadline is None:
+            issues.append("A02 推荐运力不存在或订单截止时间非法")
+        else:
+            point2 = dict(pt)
+            point2["_deadline"] = deadline
+            window, _ = jj.resource_window(resource, rtype, ts)
+            if window is None:
+                issues.append("A05 推荐运力当前已不在班次/运营窗口")
+            else:
+                # 独立重算：不复用 Agent 2 推荐里的 feasible/return_at/shift_ok 结论
+                cand = jj.evaluate_candidate(store, resource, rtype, point2, ts,
+                                             rec.get("routing_mode") or resource.get("routing_mode"),
+                                             store.rules["thresholds"], window=window,
+                                             parcel_count=jj.parcel_count_of(order))
+                if cand is None:
+                    issues.append("A04 推荐运力按当前状态重算后路网不可达")
+                else:
+                    cand["capacity"] = jj.capacity_totals(resource, [order])
+                    if cand["capacity"]["exceeded"]:
+                        issues.append("A03 容量超限：" + json.dumps(cand["capacity"]["exceeded"], ensure_ascii=False))
+                    if cand["slack_minutes"] < 0:
+                        issues.append(f"A06 时效不可行（独立重算余量 {cand['slack_minutes']} 分钟）")
+                    if not cand.get("shift_ok"):
+                        issues.append(f"A05 班次/运营结束前无法完成整趟（独立重算回站 {cand.get('return_at_str')}，"
+                                      f"窗口结束 {cand.get('shift_end_str')}）")
     ok = not issues
     return {"verdict": "PASS" if ok else "REJECT", "issues": issues,
             "summary": ("A04 路径沿路网合规可达、A05 班次内可完成、A06 时效可行，审核通过" if ok else "；".join(issues)),
@@ -248,7 +345,8 @@ def advance(store, ts=None, batch_limit=None):
                           "level": level, "reason": "L3 需人工介入"}
             break
         # L1 / L2 → Agent 2 方案
-        rec_res = pa.recommend_for_order(store, order, evaluated_at=ts_eval, top=8)
+        rec_res = pa.recommend_for_order(store, order, evaluated_at=ts_eval, top=8,
+                                     current_routes=_current_routes_from_queue())
         rec = rec_res.get("recommendation")
         t["agent2"] = {"recommendation": rec, "alternatives": rec_res.get("alternatives", []),
                        "feasible": rec_res.get("feasible"), "evaluated_at": ts_eval,
@@ -337,7 +435,8 @@ def _agent3_review_and_dispatch(store, t, ts, allow_tune=True):
     if rec:
         try:
             fresh_res = pa.recommend_for_order(store, order, evaluated_at=ts_eval, top=8,
-                                               preferred_resource=old_res)
+                                               preferred_resource=old_res,
+                                               current_routes=_current_routes_from_queue())
             fresh_rec = fresh_res.get("recommendation")
             if fresh_rec and fresh_rec.get("resource_id") == old_res:
                 rec = fresh_rec
@@ -377,7 +476,8 @@ def _agent3_review_and_dispatch(store, t, ts, allow_tune=True):
             tried.add(a["resource_id"]); candidates.append(a["resource_id"])
     # 若备选不够，重算一次完整候选
     try:
-        fresh = pa.recommend_for_order(store, order, evaluated_at=ts_eval, top=8, preferred_resource=old_res)
+        fresh = pa.recommend_for_order(store, order, evaluated_at=ts_eval, top=8, preferred_resource=old_res,
+                               current_routes=_current_routes_from_queue())
         for a in fresh.get("alternatives", []):
             if a.get("resource_id") and a["resource_id"] not in tried:
                 tried.add(a["resource_id"]); candidates.append(a["resource_id"])
@@ -385,7 +485,8 @@ def _agent3_review_and_dispatch(store, t, ts, allow_tune=True):
         pass
     last_issue = audit["summary"]
     for rid in candidates:
-        res = pa.recommend_for_order(store, order, evaluated_at=ts_eval, top=8, preferred_resource=rid)
+        res = pa.recommend_for_order(store, order, evaluated_at=ts_eval, top=8, preferred_resource=rid,
+                               current_routes=_current_routes_from_queue())
         nrec = res.get("recommendation")
         if not nrec or nrec.get("resource_id") != rid:
             continue
@@ -410,7 +511,13 @@ def approve_l1(store, task_ids, note="", operator="dispatcher", now_ts=None):
     fq = load_flow()
     if not fq:
         raise ValueError("调度任务队列尚未初始化")
-    leading = set(_leading_l1_ids(fq))
+    leading_order = _leading_l1_ids(fq)
+    leading = set(leading_order)
+    requested = [str(tid).strip() for tid in (task_ids or []) if str(tid).strip()]
+    if requested and requested != leading_order[:len(requested)]:
+        return {"approved": [], "errors": [
+            {"task_id": tid, "error": "L1 批量批准必须从队头按顺序连续批准，不能跳过组内前序任务"}
+            for tid in requested], "advance": None, "counts": _counts(fq)}
     ts = _business_now(fq, now_ts)
     real_now = int(time.time())
     approved, errors = [], []
@@ -422,7 +529,7 @@ def approve_l1(store, task_ids, note="", operator="dispatcher", now_ts=None):
             errors.append({"task_id": tid, "error": f"当前状态为 {STATUS_LABEL.get(t['status'], t['status'])}，不可按 L1 批准"}); continue
         if tid not in leading:
             errors.append({"task_id": tid, "error": "请按队列顺序批准队头待审核的 L1 任务，不能跳过前序任务"}); continue
-        ok, info = _agent3_review_and_dispatch(store, t, ts, allow_tune=True)
+        ok, info = _agent3_review_and_dispatch(store, t, ts, allow_tune=False)
         if not ok:
             t["status"] = "awaiting_manual"
             t["schedule_status"] = "待人工介入（人工已批准但 Agent 3 复核/微调未通过）"
@@ -430,6 +537,15 @@ def approve_l1(store, task_ids, note="", operator="dispatcher", now_ts=None):
             t["agent3"] = dict(info.get("agent3") or {}, tuned=False)
             errors.append({"task_id": tid, "error": "Agent 3 复核未通过，已转人工介入：" + info.get("reason", "")})
             break
+        exec_ok, receipt = _dispatch_to_execution_queue(store, t, ts)
+        if not exec_ok:
+            t["status"] = "awaiting_manual"
+            t["schedule_status"] = "Agent 3 复核通过但执行队列写入失败，待人工核实"
+            t["updated_at"] = ts
+            t["execution_error"] = receipt
+            errors.append({"task_id": tid, "error": "执行队列写入失败：" + receipt.get("reason", "")})
+            break
+        t["execution_receipt"] = receipt
         rec = ((t.get("agent2") or {}).get("recommendation")) or {}
         t["status"] = "dispatched"
         tuned = bool(info.get("tuned"))
@@ -442,7 +558,7 @@ def approve_l1(store, task_ids, note="", operator="dispatcher", now_ts=None):
         approved.append(tid)
         _log_decision({"at": ts, "at_str": fmt_ts(ts), "action": "approve_l1", "task_id": tid,
                        "dispatch_id": t["dispatch_id"], "level": "L1", "note": note, "operator": operator,
-                       "plan": rec, "agent3": t.get("agent3")})
+                       "plan": rec, "agent3": t.get("agent3"), "execution_receipt": receipt})
     adv = None
     if approved or errors:
         fq["updated_at"] = real_now
@@ -473,7 +589,8 @@ def approve_l2(store, task_id, resource_id=None, note="", operator="dispatcher",
     if resource_id and cur and resource_id != cur.get("resource_id"):
         ts_eval = ts
         res = pa.recommend_for_order(store, dict(t["order"]), evaluated_at=ts_eval,
-                                     top=8, preferred_resource=resource_id)
+                                     top=8, preferred_resource=resource_id,
+                                     current_routes=_current_routes_from_queue())
         new_rec = res.get("recommendation")
         if not new_rec or new_rec.get("resource_id") != resource_id:
             raise ValueError(f"指定运力 {resource_id} 不可用：{(res.get('preferred_note') or '不在候选范围')}")
@@ -483,8 +600,8 @@ def approve_l2(store, task_id, resource_id=None, note="", operator="dispatcher",
                        "excluded_summary": res.get("excluded_summary", []),
                        "note": res.get("note", ""), "preferred_resource": resource_id}
         modified = True
-    # 人工审核通过 → Agent 3 复核（或微调）
-    ok, info = _agent3_review_and_dispatch(store, t, ts, allow_tune=not modified)
+    # 人工审核通过 → Agent 3 复核；人工确认过的运力不得静默更换
+    ok, info = _agent3_review_and_dispatch(store, t, ts, allow_tune=False)
     if not ok:
         if modified:
             # 人工改的运力方案 Agent3 未通过：保留任务待审核状态，提示原因
@@ -499,8 +616,25 @@ def approve_l2(store, task_id, resource_id=None, note="", operator="dispatcher",
         fq["now_str"] = fmt_ts(fq["now"])
         save_flow(fq)
         adv = advance(store)
-        return {"approved_task_id": task_id, "modified": modified, "advance": adv,
+        return {"approved_task_id": None, "modified": modified, "advance": adv,
                 "error": info.get("reason", ""), "counts": _counts(fq)}
+    exec_ok, receipt = _dispatch_to_execution_queue(store, t, ts)
+    if not exec_ok:
+        if modified:
+            save_flow(fq)
+            raise ValueError("执行队列写入失败：" + receipt.get("reason", "") + "（请更换运力或转人工介入）")
+        t["status"] = "awaiting_manual"
+        t["schedule_status"] = "Agent 3 复核通过但执行队列写入失败，待人工核实"
+        t["execution_error"] = receipt
+        t["updated_at"] = ts
+        fq["updated_at"] = real_now; fq["updated_at_str"] = fmt_ts(real_now)
+        fq["now"] = max(parse_timestamp(fq.get("now")) or ts, ts)
+        fq["now_str"] = fmt_ts(fq["now"])
+        save_flow(fq)
+        adv = advance(store)
+        return {"approved_task_id": None, "modified": modified, "advance": adv,
+                "error": "执行队列写入失败：" + receipt.get("reason", ""), "counts": _counts(fq)}
+    t["execution_receipt"] = receipt
     rec = (t.get("agent2") or {}).get("recommendation")
     tuned = bool(info.get("tuned"))
     if tuned:
@@ -523,7 +657,7 @@ def approve_l2(store, task_id, resource_id=None, note="", operator="dispatcher",
     _log_decision({"at": ts, "at_str": fmt_ts(ts), "action": "approve_l2", "task_id": task_id,
                    "dispatch_id": t["dispatch_id"], "level": "L2", "modified": modified,
                    "resource_id": (rec or {}).get("resource_id"), "note": note, "operator": operator,
-                   "plan": rec, "agent3": t.get("agent3")})
+                   "plan": rec, "agent3": t.get("agent3"), "execution_receipt": receipt})
     adv = advance(store)
     return {"approved_task_id": task_id, "modified": modified, "advance": adv, "counts": _counts(fq)}
 
@@ -548,9 +682,11 @@ def manual_resolve(store, task_id, mode, resource_id=None, note="", operator="di
     real_now = int(time.time())
     ts_eval = ts
     plan_note = None
+    execution_receipt = None
     if mode == "assign_resource":
         res = pa.recommend_for_order(store, dict(t["order"]), evaluated_at=ts_eval,
-                                     top=8, preferred_resource=resource_id)
+                                     top=8, preferred_resource=resource_id,
+                                     current_routes=_current_routes_from_queue())
         new_rec = res.get("recommendation")
         if not new_rec or new_rec.get("resource_id") != resource_id:
             raise ValueError(f"指定运力 {resource_id} 不可用：{(res.get('preferred_note') or '不在候选范围')}")
@@ -563,6 +699,11 @@ def manual_resolve(store, task_id, mode, resource_id=None, note="", operator="di
                        "preferred_resource": resource_id}
         t["agent3"] = dict(audit, tuned=False, checked_at=ts, summary="人工指定运力方案复核通过：" + audit["summary"])
         plan_note = f"指派 {resource_id}，Agent 3 复核：{audit['verdict']}"
+        exec_ok, receipt = _dispatch_to_execution_queue(store, t, ts)
+        if not exec_ok:
+            raise ValueError("执行队列写入失败：" + receipt.get("reason", ""))
+        execution_receipt = receipt
+        t["execution_receipt"] = receipt
     mode_label = MANUAL_MODES[mode]
     t["status"] = "resolved_by_manual"
     t["schedule_status"] = f"人工介入完成（{mode_label}{'：' + resource_id if mode == 'assign_resource' else ''}）"
@@ -583,7 +724,8 @@ def manual_resolve(store, task_id, mode, resource_id=None, note="", operator="di
     save_flow(fq)
     _log_decision({"at": ts, "at_str": fmt_ts(ts), "action": "manual_resolve", "task_id": task_id,
                    "dispatch_id": t["dispatch_id"], "level": t.get("level"), "mode": mode,
-                   "mode_label": mode_label, "resource_id": resource_id, "note": note, "operator": operator})
+                   "mode_label": mode_label, "resource_id": resource_id, "note": note, "operator": operator,
+                   "execution_receipt": execution_receipt})
     adv = advance(store)
     return {"resolved_task_id": task_id, "mode": mode, "mode_label": mode_label,
             "resource_id": resource_id, "advance": adv, "counts": _counts(fq)}
@@ -687,7 +829,8 @@ def task_detail(store, task_id):
         # L3/待人工：按当前时刻实时算一份候选供人工指定运力参考（不保存为自动方案）
         try:
             preview = pa.recommend_for_order(store, dict(t["order"]),
-                                             evaluated_at=_business_now(fq), top=8)
+                                             evaluated_at=_business_now(fq), top=8,
+                                             current_routes=_current_routes_from_queue())
             rec_res_alt = preview
             pr = preview.get("recommendation")
             if pr:

@@ -40,7 +40,14 @@
         "校园"
       ],
       "note": "驻工大正门，主派校园核心楼宇",
-      "routing_mode": "human_ebike"
+      "routing_mode": "human_ebike",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "courier_id": "C02",
@@ -72,7 +79,14 @@
         "快递驿站"
       ],
       "note": "驻工大东门，主派东区公寓与东门驿站",
-      "routing_mode": "human_ebike"
+      "routing_mode": "human_ebike",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "courier_id": "C03",
@@ -103,7 +117,14 @@
         "住宅"
       ],
       "note": "驻繁荣街×复华街，主派繁荣小区、复华小区",
-      "routing_mode": "human_ebike"
+      "routing_mode": "human_ebike",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "courier_id": "C04",
@@ -134,7 +155,14 @@
         "住宅"
       ],
       "note": "驻繁荣街×曲线街，主派曲线街、繁荣北区（老小区步行为主）",
-      "routing_mode": "human_walk"
+      "routing_mode": "human_walk",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "courier_id": "C05",
@@ -165,7 +193,14 @@
         "写字楼"
       ],
       "note": "驻西大直街×公司街，主派西大直街写字楼",
-      "routing_mode": "human_ebike"
+      "routing_mode": "human_ebike",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "courier_id": "C06",
@@ -197,7 +232,14 @@
         "住宅"
       ],
       "note": "驻教化街北段，主派教化电子城与教化街公寓（周一休）",
-      "routing_mode": "human_ebike"
+      "routing_mode": "human_ebike",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "courier_id": "C07",
@@ -229,7 +271,14 @@
         "住宅"
       ],
       "note": "驻西大直街×和兴路，主派地铁口与和兴北段（周一休）",
-      "routing_mode": "human_ebike"
+      "routing_mode": "human_ebike",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "courier_id": "C08",
@@ -260,7 +309,14 @@
         "住宅"
       ],
       "note": "驻和兴路×学府路，主派和兴花园、林兴社区（周一休）",
-      "routing_mode": "human_walk"
+      "routing_mode": "human_walk",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "courier_id": "C09",
@@ -294,7 +350,14 @@
         "住宅"
       ],
       "note": "机动支援：校园/繁荣/西大直街（周一休）",
-      "routing_mode": "human_ebike"
+      "routing_mode": "human_ebike",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     },
     {
       "courier_id": "C10",
@@ -328,7 +391,14 @@
         "写字楼"
       ],
       "note": "机动支援：繁荣/西大直街/和兴（周一休）",
-      "routing_mode": "human_ebike"
+      "routing_mode": "human_ebike",
+      "max_pieces": null,
+      "max_weight_kg": null,
+      "max_volume_m3": null,
+      "capacity_source": "模拟配置，标准上限待核实",
+      "verified_at": null,
+      "effective_from": null,
+      "version": 1
     }
   ]
 }

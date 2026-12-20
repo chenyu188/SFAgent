@@ -25,7 +25,7 @@ INDEX_META_KEYS = ("queue_version", "plan_id", "date", "timezone", "created_at",
                    "now", "state", "orders", "alerts", "alert_keys", "events", "counters")
 RESOURCE_KEYS = ("resource_id", "resource_type", "name", "routing_mode", "home_node",
                  "op_start", "op_end", "status", "current_node", "current_trip", "current_point",
-                 "delay_minutes", "assigned_orders", "trips")
+                 "delay_minutes", "delay_from", "assigned_orders", "trips")
 
 
 def queue_file(rid):

@@ -78,8 +78,7 @@ def snapshot_at(store, q, ts, segs_cache=None):
         if segs is None:
             segs = pos_mod.build_segments(store, r)
             segs_cache[rid] = segs
-        delay_sec = int(r.get("delay_minutes", 0)) * 60
-        pos = pos_mod.position_at(store, r, ts - delay_sec, segs)
+        pos = pos_mod.position_at(store, r, pos_mod.effective_time(r, ts), segs)
         positions[rid] = {
             "x": pos["x"], "y": pos["y"], "node_id": pos["node_id"], "on_edge": pos["on_edge"],
             "on_point": pos.get("on_point"), "heading_to": pos.get("heading_to"),

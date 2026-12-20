@@ -147,7 +147,7 @@ def run_day_dispatch(date="2026-12-15", limit=0, waves=None, max_rounds=None, di
 # 端到端流水线：Agent 1 判定 → 放行订单 → Agent 2/3 规划审核下发
 # ---------------------------------------------------------------------------
 def run_pipeline(date="2026-12-15", wave=None, batch=None, limit=0, ids=None, at=None,
-                 resources=None, confirm_l2=True, max_rounds=None, store=None):
+                 resources=None, confirm_l2=False, max_rounds=None, store=None):
     """端到端调度流水线：
     Agent 1 判定（只输出 L1/L2/L3）→ L1/L2 交 Agent 2 生成路径推荐 → L1 直接给 Agent 3 审核下发；
     L2 先经人工确认（confirm_l2=True 表示模拟人工确认通过并记录）后进入 Agent 3；

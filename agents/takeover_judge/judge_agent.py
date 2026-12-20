@@ -227,8 +227,22 @@ def history_failures(history):
 
 _CLAUSE_SPLIT = re.compile(r"[，,。；;！!？?\n\r]")
 _NEG_PREFIX_SINGLE = ("无", "未", "非", "没", "不")
-_NEG_PREFIX_MULTI = ("没有", "不再", "已解除", "解除", "取消", "停止", "排除", "无效")
-_NEG_SUFFIX = ("解除", "取消", "已解除", "已取消", "结束", "无效")
+_NEG_PREFIX_MULTI = ("没有", "不再", "尚未", "暂未")
+_RELEASE_TOKENS = ("解除", "取消", "结束")
+_RELEASE_BLOCKERS = ("未", "尚未", "暂未", "没有", "不", "预计", "明日", "将于", "待", "计划", "之后", "以后")
+
+
+def _release_in(window):
+    """窗口内出现“解除/取消/结束”，且不是“尚未解除/预计明日解除”等未完成表述。"""
+    for token in _RELEASE_TOKENS:
+        idx = window.find(token)
+        if idx < 0:
+            continue
+        before = window[:idx]
+        if any(blocker in before for blocker in _RELEASE_BLOCKERS):
+            continue
+        return True
+    return False
 
 
 def keyword_hit(text, keywords):
@@ -249,7 +263,7 @@ def keyword_hit(text, keywords):
                 suffix = clause[idx + len(keyword):idx + len(keyword) + 6]
                 negative = any(prefix.endswith(token) for token in _NEG_PREFIX_SINGLE) or \
                     any(token in prefix[-4:] for token in _NEG_PREFIX_MULTI) or \
-                    any(suffix.startswith(token) or token in suffix for token in _NEG_SUFFIX)
+                    _release_in(prefix) or _release_in(suffix)
                 if not negative:
                     return True
                 start = idx + len(keyword)
@@ -283,6 +297,69 @@ def parcel_count_of(order):
     """演示数据缺逐件包裹数时按一单一件假设（可在订单中提供 parcel_count 覆盖）。"""
     value = parse_timestamp(order.get("parcel_count"))
     return max(1, int(value)) if value is not None else 1
+
+
+def _number(value):
+    try:
+        return float(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def order_weight_kg(order):
+    total = _number(order.get("total_weight_kg"))
+    if total is not None:
+        return total
+    per = _number(order.get("parcel_weight_kg"))
+    return per * parcel_count_of(order) if per is not None else None
+
+
+def order_volume_m3(order):
+    total = _number(order.get("total_volume_m3"))
+    if total is not None:
+        return total
+    per = _number(order.get("parcel_volume_m3"))
+    return per * parcel_count_of(order) if per is not None else None
+
+
+def capacity_totals(resource, orders):
+    """件数/重量/体积三维校验；缺失维度明确标记为未核实，不用 0/无穷大代填。"""
+    orders = list(orders or [])
+    pieces = sum(parcel_count_of(o) for o in orders)
+    weights = [order_weight_kg(o) for o in orders]
+    volumes = [order_volume_m3(o) for o in orders]
+    weight = sum(weights) if weights and all(v is not None for v in weights) else None
+    volume = sum(volumes) if volumes and all(v is not None for v in volumes) else None
+    max_pieces_raw = resource.get("max_pieces")
+    capacity_orders = resource.get("capacity_orders", resource.get("capacity", INF))
+    max_pieces = int(max_pieces_raw) if max_pieces_raw is not None else int(capacity_orders)
+    max_weight = _number(resource.get("max_weight_kg"))
+    max_volume = _number(resource.get("max_volume_m3"))
+    missing = []
+    if max_pieces_raw is None:
+        missing.append("max_pieces")
+    if max_weight is None:
+        missing.append("max_weight_kg")
+    if max_volume is None:
+        missing.append("max_volume_m3")
+    if weight is None:
+        missing.append("order_weight_kg")
+    if volume is None:
+        missing.append("order_volume_m3")
+    exceeded = []
+    if pieces > max_pieces:
+        exceeded.append({"field": "pieces", "value": pieces, "limit": max_pieces})
+    if weight is not None and max_weight is not None and weight > max_weight:
+        exceeded.append({"field": "weight_kg", "value": round(weight, 3), "limit": max_weight})
+    if volume is not None and max_volume is not None and volume > max_volume:
+        exceeded.append({"field": "volume_m3", "value": round(volume, 4), "limit": max_volume})
+    return {
+        "pieces": pieces, "weight_kg": round(weight, 3) if weight is not None else None,
+        "volume_m3": round(volume, 4) if volume is not None else None,
+        "max_pieces": max_pieces, "max_pieces_source": "max_pieces" if max_pieces_raw is not None else "capacity_orders",
+        "max_weight_kg": max_weight, "max_volume_m3": max_volume,
+        "missing_fields": missing, "verified": not missing, "exceeded": exceeded,
+    }
 
 
 def local_dt(ts):
@@ -327,10 +404,10 @@ def resource_window(resource, resource_type, evaluated_at):
 # ---------------------------------------------------------------------------
 def evaluate_candidate(store, resource, resource_type, point, evaluated_at, mode_name, thresholds,
                        start_cache=None, window=None, parcel_count=1):
-    """计算单个运力的路径、耗时与余量。
+    """计算单个运力的完整候选时间。
 
-    起点取该运力在 evaluated_at 时刻的实时位置（runtime/positions/live.json 的 GPS 上报位置，
-    或由任务队列推演的位置；无则回退网点 ST），不再使用静态 home_node。
+    新订单必须回网点装货后起算；在途运力先完成当前趟；未来已锁定趟次
+    （含装货段）全部参与空档判断；GPS/位置日志只用于估算回站成本。
     """
     rid = resource["courier_id"] if resource_type == "courier" else resource["vehicle_id"]
     mode = store.modes[mode_name]
@@ -345,64 +422,63 @@ def evaluate_candidate(store, resource, resource_type, point, evaluated_at, mode
     deadline = int(point["_deadline"])
 
     station = positions_mod.STATION_NODE
-    busy = None
     if window is None:
         window, _ = resource_window(resource, resource_type, evaluated_at)
         if window is None:
             return None
+    state = positions_mod.current_trip_state(rid, evaluated_at)
+    intervals = sorted(state.get("locked_intervals") or [], key=lambda item: item["start"])
+    busy = state if state.get("busy") else None
+    position_source = None
+    return_to_station_min = None
     if window.get("waiting"):
-        # 尚未到班/到运营时间：人在网点待命，等到 available_from 再出发
-        starts = [{"node": station, "offset_m": 0.0, "source": "waiting_shift",
-                   "updated_at": evaluated_at,
-                   "available_from": window["available_from"]}]
+        # 尚未到班/到运营时间：人在网点待命，等到 available_from 再开始装载
+        start = {"node": station, "offset_m": 0.0, "source": "waiting_shift",
+                 "updated_at": evaluated_at, "available_from": window["available_from"]}
         ready_at = int(window["available_from"])
-    elif start_cache is not None and rid in start_cache:
-        starts = start_cache[rid]
-        ready_at = int(window["available_from"])
+    elif busy:
+        start = {"node": station, "offset_m": 0.0, "source": "after_current_trip",
+                 "updated_at": evaluated_at, "busy_until": busy["busy_until"],
+                 "busy_remaining_minutes": busy.get("remaining_minutes"),
+                 "current_trip": busy.get("trip_no")}
+        ready_at = max(int(window["available_from"]), int(busy["busy_until"]))
     else:
-        busy = positions_mod.current_trip_state(rid, evaluated_at)
-        if busy.get("busy"):
-            # 车上还有货：必须先把当前趟全部送完、回到网点 ST，再装新单出发
-            starts = [{"node": station, "offset_m": 0.0, "source": "after_current_trip",
-                       "updated_at": evaluated_at, "busy_until": busy["busy_until"],
-                       "busy_remaining_minutes": busy["remaining_minutes"], "current_trip": busy["trip_no"]}]
-        else:
-            starts = positions_mod.start_candidates(store, rid, evaluated_at, mode_name)
-        if start_cache is not None:
-            start_cache[rid] = starts
-        ready_at = int(window["available_from"])
-    if busy is not None and not busy.get("busy"):
-        busy = None
-    if starts and starts[0].get("source") == "after_current_trip":
-        busy = {"busy": True, "busy_until": starts[0]["busy_until"], "trip_no": starts[0].get("current_trip"),
-                "remaining_minutes": starts[0].get("busy_remaining_minutes")}
-        ready_at = max(ready_at, int(starts[0]["busy_until"]))
-
-    best = None
-    for sc in starts:
-        road = dijkstra(store, sc["node"], point["access_node"], mode_name)
-        if not road["reachable"]:
-            continue
-        total_road = road["distance_m"] + float(sc.get("offset_m", 0.0))
-        travel_min = load_minutes + total_road / speed + handoff_m / walk_speed + service_min
-        eta_at_cand = int(ready_at + int(round(travel_min * 60)))
-        if best is None or eta_at_cand < best["eta_at_override"]:
-            best = {"road": road, "total_road": total_road, "eta_min": travel_min,
-                    "eta_at_override": eta_at_cand, "start": sc}
-    if best is None:
+        # 新订单的包裹在网点。位置数据只用于估算回到网点的成本，不作为取货起点。
+        pos_cands = positions_mod.start_candidates(store, rid, evaluated_at, mode_name)
+        position_source = pos_cands[0].get("source") if pos_cands else "station"
+        for pc in pos_cands:
+            ret_home = dijkstra(store, pc["node"], station, mode_name)
+            if ret_home["reachable"]:
+                cost = (ret_home["distance_m"] + float(pc.get("offset_m", 0.0))) / speed
+                if return_to_station_min is None or cost < return_to_station_min:
+                    return_to_station_min = cost
+        start = {"node": station, "offset_m": 0.0, "source": "station",
+                 "updated_at": evaluated_at}
+        return_to_station_min = return_to_station_min or 0.0
+        ready_at = max(int(window["available_from"]),
+                       int(evaluated_at) + int(round(return_to_station_min * 60)))
+    if return_to_station_min is None:
+        return_to_station_min = 0.0
+    road = dijkstra(store, station, point["access_node"], mode_name)
+    ret = dijkstra(store, point["access_node"], station, mode_name)
+    if not road["reachable"] or not ret["reachable"]:
         return None
-    eta_at = int(best["eta_at_override"])
+    total_road = road["distance_m"]
+    to_min = load_minutes + total_road / speed + handoff_m / walk_speed + service_min
+    back_min = handoff_m / walk_speed + ret["distance_m"] / speed
+    duration_sec = int(round((to_min + back_min) * 60))
+    start_at = int(ready_at)
+    for iv in intervals:
+        if iv["end"] <= start_at:
+            continue
+        if start_at + duration_sec <= iv["start"]:
+            break
+        start_at = max(start_at, iv["end"])
+    eta_at = start_at + int(round(to_min * 60))
+    return_at = eta_at + int(round(back_min * 60))
+    shift_ok = return_at <= int(window["shift_end"])
     eta_min = round((eta_at - int(evaluated_at)) / 60.0, 2)
     slack = round((deadline - eta_at) / 60.0, 2)
-    # E17：交付完成后还要步行回接入点，再沿允许道路返回网点；整趟必须在班次内
-    ret = dijkstra(store, point["access_node"], station, mode_name)
-    if ret["reachable"]:
-        back_min = handoff_m / walk_speed + ret["distance_m"] / speed
-        return_at = eta_at + int(round(back_min * 60))
-        shift_ok = return_at <= int(window["shift_end"])
-    else:
-        return_at = None
-        shift_ok = False
     mode_can_connector = bool(mode.get("can_use_connector"))
     return {
         "resource_id": rid,
@@ -410,23 +486,27 @@ def evaluate_candidate(store, resource, resource_type, point, evaluated_at, mode
         "name": resource["name"],
         "routing_mode": mode_name,
         "start_position": {
-            "source": best["start"].get("source", "station"),
-            "node": best["start"]["node"],
-            "offset_m": best["start"].get("offset_m", 0.0),
-            "x": best["start"].get("x"), "y": best["start"].get("y"),
-            "updated_at": best["start"].get("updated_at"),
+            "source": start.get("source", "station"),
+            "node": start["node"],
+            "offset_m": start.get("offset_m", 0.0),
+            "x": start.get("x"), "y": start.get("y"),
+            "updated_at": start.get("updated_at"),
             "available_from": window["available_from"],
             "available_from_str": local_dt(window["available_from"]).strftime("%Y-%m-%d %H:%M:%S"),
             "waiting": bool(window.get("waiting")),
-            **({"busy": True, "current_trip": best["start"].get("current_trip"),
-                "busy_until": best["start"].get("busy_until"),
-                "busy_until_str": local_dt(best["start"]["busy_until"]).strftime("%Y-%m-%d %H:%M:%S"),
-                "busy_remaining_minutes": best["start"].get("busy_remaining_minutes")}
-               if best["start"].get("source") == "after_current_trip" else {}),
+            "position_source": position_source,
+            "return_to_station_minutes": round(return_to_station_min, 2),
+            **({"busy": True, "current_trip": start.get("current_trip"),
+                "busy_until": start.get("busy_until"),
+                "busy_until_str": local_dt(start["busy_until"]).strftime("%Y-%m-%d %H:%M:%S"),
+                "busy_remaining_minutes": start.get("busy_remaining_minutes")}
+               if start.get("source") == "after_current_trip" else {}),
         },
-        "distance_m": round(best["total_road"], 1),
+        "distance_m": round(total_road, 1),
+        "return_to_station_m": round(ret["distance_m"], 1),
         "connector_m": handoff_m if mode_can_connector else 0.0,
         "load_minutes": round(load_minutes, 2),
+        "return_minutes": round(back_min, 2),
         "eta_minutes": eta_min,
         "eta_at": eta_at,
         "slack_minutes": slack,
@@ -435,13 +515,15 @@ def evaluate_candidate(store, resource, resource_type, point, evaluated_at, mode
         "shift_end": int(window["shift_end"]),
         "shift_end_str": local_dt(window["shift_end"]).strftime("%Y-%m-%d %H:%M:%S"),
         "shift_ok": shift_ok,
-        "wait_minutes": round((ready_at - int(evaluated_at)) / 60.0, 2),
+        "wait_minutes": round((start_at - int(evaluated_at)) / 60.0, 2),
         "available_from": int(window["available_from"]),
-        "immediate": ready_at <= int(evaluated_at),
+        "immediate": start_at <= int(evaluated_at),
+        "state_known": bool(state.get("state_known")),
+        "locked_intervals": intervals,
         "valid": slack >= 0 and shift_ok,
-        "path_nodes": ([best["start"]["node"]] if best["start"].get("offset_m", 0.0) > 0 else []) + best["road"]["path_nodes"],
-        "edge_ids": best["road"]["edge_ids"],
-        "road_names": best["road"]["road_names"],
+        "path_nodes": road["path_nodes"],
+        "edge_ids": road["edge_ids"],
+        "road_names": road["road_names"],
     }
 
 
@@ -477,6 +559,9 @@ def build_candidates(store, order, point, evaluated_at, current_routes=None):
         if cand is None:
             excluded.append({"resource_id": cid, "resource_type": "courier", "reason": "路网不可达"})
         else:
+            cand["capacity"] = capacity_totals(c, [order])
+            if cand["capacity"]["exceeded"]:
+                cand["valid"] = False
             candidates.append(cand)
 
     for v in store.vehicles:
@@ -500,6 +585,9 @@ def build_candidates(store, order, point, evaluated_at, current_routes=None):
         if cand is None:
             excluded.append({"resource_id": vid, "resource_type": "vehicle", "reason": "路网不可达"})
         else:
+            cand["capacity"] = capacity_totals(v, [order])
+            if cand["capacity"]["exceeded"]:
+                cand["valid"] = False
             candidates.append(cand)
 
     # 候选排序：可行优先 → 立即可执行优先（B7/E14，无需等待时先比较可立即执行的方案）
@@ -523,6 +611,8 @@ def judge_order(store, order, now_ts=None, current_routes=None, incident_type=""
     deadline = parse_order_timestamp(order.get("deadline"))
     parsed_now = parse_timestamp(now_ts) if now_ts is not None else None
     evaluated_at = parsed_now if parsed_now is not None else (eligible_at or 0)
+    if eligible_at is not None and evaluated_at < eligible_at:
+        evaluated_at = eligible_at
     history = parse_history(order)
     failures = history_failures(history) if history else []
     time_invalid = eligible_at is None or deadline is None or deadline <= eligible_at

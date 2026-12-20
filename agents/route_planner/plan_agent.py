@@ -60,6 +60,12 @@ def build_resources(store, date_str, resource_ids=None):
             "id": c["courier_id"], "type": "courier", "name": c["name"],
             "mode": c["routing_mode"], "capacity": int(c["capacity_orders"]),
             "daily_max": int(c["daily_max_orders"]), "zones": list(c.get("service_areas", [])),
+            "max_pieces": c.get("max_pieces"), "max_weight_kg": c.get("max_weight_kg"),
+            "max_volume_m3": c.get("max_volume_m3"),
+            "capacity_source": c.get("capacity_source"),
+            "capacity_verified": bool(c.get("max_pieces") is not None
+                                      and c.get("max_weight_kg") is not None
+                                      and c.get("max_volume_m3") is not None),
             "home": home,
             "op_start": ts_on(date_str, c.get("shift_start", "08:00")),
             "op_end": ts_on(date_str, c.get("shift_end", "20:00")),
@@ -72,6 +78,12 @@ def build_resources(store, date_str, resource_ids=None):
             "id": v["vehicle_id"], "type": "vehicle", "name": v["name"],
             "mode": v["routing_mode"], "capacity": int(v["capacity_orders"]),
             "daily_max": int(v["daily_max_orders"]), "zones": list(v.get("service_areas", [])),
+            "max_pieces": v.get("max_pieces"), "max_weight_kg": v.get("max_weight_kg"),
+            "max_volume_m3": v.get("max_volume_m3"),
+            "capacity_source": v.get("capacity_source"),
+            "capacity_verified": bool(v.get("max_pieces") is not None
+                                      and v.get("max_weight_kg") is not None
+                                      and v.get("max_volume_m3") is not None),
             "home": home,
             "op_start": ts_on(date_str, op.get("start", "00:00")),
             "op_end": ts_on(date_str, op.get("end", "23:59")),
@@ -162,9 +174,8 @@ def simulate(store, res, trips, plan_start, cache):
             trip_dist += lg["distance_m"] + (store.connectors.get(s["point_id"], {}).get("length_m", 0.0))
             t = end
             cur = p["access_node"]
-        if stops_out:
-            # 最后一单服务完成后步行回接入点，再沿允许道路返站（与 Agent 1 的 E17 口径一致）
-            t += float(stops_out[-1].get("handoff_minutes", 0.0)) * 60.0
+            # 每个停靠点服务完成后都要步行回接入点，再前往下一站/返站
+            t += walk * 60.0
         ret = get_leg(store, mode, cur, res["home"], cache)
         if not ret["reachable"]:
             return None
@@ -178,6 +189,7 @@ def simulate(store, res, trips, plan_start, cache):
             "load_minutes": round(load_sec / 60.0, 2),
             "distance_m": round(trip_dist, 1),
             "load": sum(len(s["orders"]) for s in trip),
+            "parcel_count": sum(jj.parcel_count_of(o) for s in trip for o in s["orders"]),
             "stops": stops_out, "return_leg": ret,
         })
 
@@ -202,6 +214,9 @@ def try_insert(store, res, order, point_id, plan_start, cache):
 
     def consider(new_trips):
         nonlocal best
+        capacity = jj.capacity_totals(res, [o for trip in new_trips for s in trip for o in s["orders"]])
+        if capacity["exceeded"]:
+            return
         sch = simulate(store, res, new_trips, plan_start, cache)
         if sch is None or not sch["end_ok"]:
             return
@@ -216,7 +231,7 @@ def try_insert(store, res, order, point_id, plan_start, cache):
             best = (key, new_trips)
 
     for ti, trip in enumerate(trips):
-        if sum(len(s["orders"]) for s in trip) >= cap:
+        if sum(jj.parcel_count_of(o) for s in trip for o in s["orders"]) >= cap:
             continue
         same_idx = next((i for i, s in enumerate(trip) if s["point_id"] == point_id), None)
         if same_idx is not None:
@@ -403,7 +418,7 @@ def plan_batch(store, orders, date_str=None, plan_start_ts=None, resource_ids=No
                     })
                 rl = tr["return_leg"]
                 trips_out.append({
-                    "trip_no": i, "load": tr["load"],
+                    "trip_no": i, "load": tr["load"], "parcel_count": tr.get("parcel_count"),
                     "load_start_at": tr.get("load_start_at"),
                     "load_end_at": tr.get("load_end_at"),
                     "load_minutes": tr.get("load_minutes"),
@@ -477,7 +492,8 @@ def plan_batch(store, orders, date_str=None, plan_start_ts=None, resource_ids=No
 # ---------------------------------------------------------------------------
 # Agent 2 单票路径推荐（输入：订单 + 当前时间/实时位置与任务队列）
 # ---------------------------------------------------------------------------
-def recommend_for_order(store, order, evaluated_at=None, top=3, preferred_resource=None):
+def recommend_for_order(store, order, evaluated_at=None, top=3, preferred_resource=None,
+                       current_routes=None):
     """Agent 2：为单张订单给出路径推荐（推荐运力 + 起点状态 + 路网路径 + ETA/余量）。
 
     与 Agent 1 的分工：Agent 1 只判 L1/L2/L3；本函数在 L1/L2 时生成具体派送路径推荐。
@@ -493,11 +509,11 @@ def recommend_for_order(store, order, evaluated_at=None, top=3, preferred_resour
     if deadline is None or eligible is None:
         return {"agent": "agent2_route_recommend", "dispatch_id": did, "error": "时间字段非法"}
     parsed_eval = jj.parse_timestamp(evaluated_at) if evaluated_at is not None else None
-    ts = parsed_eval if parsed_eval is not None else eligible
+    ts = max(parsed_eval, eligible) if parsed_eval is not None else eligible
     point2 = dict(point)
     point2["_deadline"] = deadline
     thresholds = {"connector_walk_speed_m_per_min": HANDOFF_WALK_SPEED, "service_minutes_per_order": SERVICE_MINUTES}
-    cands, excluded = jj.build_candidates(store, order, point2, ts)
+    cands, excluded = jj.build_candidates(store, order, point2, ts, current_routes=current_routes)
     valid = [c for c in cands if c["valid"]]
     rec = valid[0] if valid else (cands[0] if cands else None)
     preferred_note = None
@@ -543,6 +559,10 @@ def recommend_for_order(store, order, evaluated_at=None, top=3, preferred_resour
             "wait_minutes": rec.get("wait_minutes"), "available_from": rec.get("available_from"),
             "available_from_str": (rec.get("start_position") or {}).get("available_from_str"),
             "immediate": rec.get("immediate"),
+            "state_known": rec.get("state_known"),
+            "capacity": rec.get("capacity"),
+            "return_to_station_m": rec.get("return_to_station_m"),
+            "return_minutes": rec.get("return_minutes"),
             "path_nodes": rec["path_nodes"], "edge_ids": rec["edge_ids"], "road_names": rec["road_names"],
         }
         alts_src = [c for c in valid if c["resource_id"] != rec["resource_id"]] if rec in valid else []
@@ -553,6 +573,7 @@ def recommend_for_order(store, order, evaluated_at=None, top=3, preferred_resour
              "busy_until_str": c["start_position"].get("busy_until_str"),
              "shift_ok": c.get("shift_ok"), "immediate": c.get("immediate"),
              "wait_minutes": c.get("wait_minutes"),
+             "capacity_verified": (c.get("capacity") or {}).get("verified"),
              "available_from_str": c["start_position"].get("available_from_str")}
             for c in alts_src[:top]
         ]
